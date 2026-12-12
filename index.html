@@ -164,6 +164,7 @@
     // 1. CONFIGURACIÓN, CATÁLOGO DE PRODUCTOS Y RECETAS
     // =========================================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqbH9VUAiTdvdS_9L3e9uwAierIYi-wVqJsg4-UDSpTIGZDeOueJZKxO3UJToGZGV78A/exec';
+    const SHEET_ID = '1e0VmAW9sleXvQsyqZ8nYl7fmzc6WCzObfpfPcRP6Ed8';
     const STORAGE_KEY = 'horno_rosy_state_v5';
 
     const PRESENTATIONS = [
@@ -235,61 +236,63 @@
 
     const DEFAULT_INVENTORY = [
       { id: 'INS-01', name: 'Maseca (harina de maíz)', category: 'Harinas', unit: 'kg', cost: 18, stock: 0, weeklyEst: 15, minStock: 10 },
-      { id: 'INS-02', name: 'Harina de trigo (Selecta)', category: 'Harinas', unit: 'kg', cost: 16, stock: 0, weeklyEst: 12, minStock: 10 },
-      { id: 'INS-03', name: 'Manteca vegetal (Primor)', category: 'Grasas', unit: 'kg', cost: 57, stock: 0, weeklyEst: 12, minStock: 6 },
-      { id: 'INS-04', name: 'Azúcar estándar', category: 'Endulzantes', unit: 'kg', cost: 23, stock: 0, weeklyEst: 8.5, minStock: 5 },
-      { id: 'INS-05', name: 'Azúcar glass', category: 'Endulzantes', unit: 'kg', cost: 52, stock: 0, weeklyEst: 0.5, minStock: 1 },
-      { id: 'INS-06', name: 'Huevo fresco', category: 'Lácteos y Huevo', unit: 'pieza', cost: 2, stock: 0, weeklyEst: 95, minStock: 60 },
-      { id: 'INS-07', name: 'Leche líquida entera', category: 'Lácteos y Huevo', unit: 'litro', cost: 26, stock: 0, weeklyEst: 7, minStock: 4 },
-      { id: 'INS-08', name: 'Leche en polvo', category: 'Lácteos y Huevo', unit: 'kg', cost: 150, stock: 0, weeklyEst: 0.6, minStock: 1 },
-      { id: 'INS-09', name: 'Cajeta de leche horneable', category: 'Rellenos', unit: 'kg', cost: 85, stock: 0, weeklyEst: 5, minStock: 4 },
-      { id: 'INS-10', name: 'Piloncillo cono / molido', category: 'Rellenos', unit: 'kg', cost: 72, stock: 0, weeklyEst: 1, minStock: 2 },
-      { id: 'INS-11', name: 'Relleno fresa/cereza horneable', category: 'Rellenos', unit: 'kg', cost: 65, stock: 0, weeklyEst: 0.5, minStock: 1 },
-      { id: 'INS-12', name: 'Polvo para hornear (Rexal)', category: 'Aditivos', unit: 'kg', cost: 60, stock: 0, weeklyEst: 0.3, minStock: 0.5 },
-      { id: 'INS-13', name: 'Esencia de vainilla', category: 'Aditivos', unit: 'litro', cost: 29, stock: 0, weeklyEst: 0.4, minStock: 0.5 },
-      { id: 'INS-14', name: 'Bolsa de celofán c/adhesivo', category: 'Empaque', unit: 'pieza', cost: 0.165, stock: 0, weeklyEst: 500, minStock: 400 },
-      { id: 'INS-15', name: 'Caja cartón panadería', category: 'Empaque', unit: 'pieza', cost: 3, stock: 0, weeklyEst: 40, minStock: 30 },
+// ... existing code ... -->
       { id: 'INS-16', name: 'Etiqueta térmica NOM-051', category: 'Empaque', unit: 'pieza', cost: 0.15, stock: 0, weeklyEst: 540, minStock: 400 }
     ];
+
+    const DEFAULT_STORES = [
+      { orden: 1, dia: 'Martes', tienda: 'Super 1 Aeropuerto', condicion: 'Crédito' },
+      { orden: 2, dia: 'Martes', tienda: 'Super 1 Allende', condicion: 'Crédito' },
+      { orden: 3, dia: 'Martes', tienda: 'Tortillería Reforma', condicion: 'Contado' },
+      { orden: 4, dia: 'Martes', tienda: 'Rehilete Ocampo', condicion: 'Contado' },
+      { orden: 5, dia: 'Martes', tienda: 'Doña maría Matamoros', condicion: 'Crédito' },
+      { orden: 6, dia: 'Martes', tienda: 'El ke kosas', condicion: 'Contado' },
+      { orden: 7, dia: 'Martes', tienda: 'Casa Coyotas', condicion: 'Contado' },
+      { orden: 8, dia: 'Martes', tienda: 'Adonai', condicion: 'Contado' },
+      { orden: 9, dia: 'Martes', tienda: 'Copias Otero', condicion: 'Contado' },
+      { orden: 10, dia: 'Martes', tienda: 'Super 1 Hidalgo', condicion: 'Crédito' },
+      { orden: 11, dia: 'Martes', tienda: 'Frutería 5', condicion: 'Contado' },
+      { orden: 12, dia: 'Martes', tienda: 'Pescadería Nava-Ross', condicion: 'Contado' },
+      { orden: 13, dia: 'Martes', tienda: 'Toyes Pesqueira', condicion: 'Crédito' },
+      { orden: 14, dia: 'Martes', tienda: 'Super 1 San Ignacio', condicion: 'Crédito' },
+      { orden: 15, dia: 'Martes', tienda: 'Carnitas Periferico', condicion: 'Contado' },
+      { orden: 16, dia: 'Martes', tienda: 'Frutería Periferico', condicion: 'Contado' },
+      { orden: 17, dia: 'Martes', tienda: 'Bachoco Morelos', condicion: 'Consignación' },
+      { orden: 18, dia: 'Martes', tienda: 'Tortillería Periférico', condicion: 'Contado' },
+      { orden: 19, dia: 'Martes', tienda: 'Tortillería Terminal', condicion: 'Contado' },
+      { orden: 20, dia: 'Martes', tienda: 'Doña María Quintana Roo', condicion: 'Crédito' },
+      { orden: 21, dia: 'Miércoles', tienda: 'Super 1 Etchojoa', condicion: 'Crédito' },
+      { orden: 22, dia: 'Miércoles', tienda: 'Super 1 Guerrero', condicion: 'Crédito' },
+      { orden: 23, dia: 'Miércoles', tienda: 'Super 1 Galeana', condicion: 'Crédito' },
+      { orden: 24, dia: 'Miércoles', tienda: 'La mejor Huatabampo', condicion: 'Contado' },
+      { orden: 25, dia: 'Miércoles', tienda: 'La mejor Etchojoa', condicion: 'Contado' },
+      { orden: 26, dia: 'Miércoles', tienda: 'La mejor Bacobampo', condicion: 'Contado' },
+      { orden: 27, dia: 'Miércoles', tienda: 'Frutería Cuco Huatabampo', condicion: 'Contado' },
+      { orden: 28, dia: 'Miércoles', tienda: 'Frutería Cuco La 14', condicion: 'Contado' },
+      { orden: 29, dia: 'Miércoles', tienda: 'Frutería don cruz', condicion: 'Contado' },
+      { orden: 30, dia: 'Miércoles', tienda: 'Toyes Huatabampo', condicion: 'Crédito' },
+      { orden: 31, dia: 'Miércoles', tienda: 'Super La 14', condicion: 'Contado' },
+      { orden: 32, dia: 'Miércoles', tienda: 'Papelería Huatabampo', condicion: 'Contado' },
+      { orden: 33, dia: 'Miércoles', tienda: 'Mercaditos Bacobampo 1', condicion: 'Contado' },
+      { orden: 34, dia: 'Miércoles', tienda: 'Mercaditos Bacobampo 2', condicion: 'Contado' },
+      { orden: 35, dia: 'Viernes', tienda: 'Rehilete Pesqueira', condicion: 'Contado' },
+      { orden: 36, dia: 'Viernes', tienda: 'Rehilete Cuauhtemoc', condicion: 'Contado' },
+      { orden: 37, dia: 'Viernes', tienda: 'Doña María Talamante', condicion: 'Crédito' },
+      { orden: 38, dia: 'Viernes', tienda: 'Doña María Matamoros', condicion: 'Crédito' },
+      { orden: 39, dia: 'Viernes', tienda: 'Doña María Quintana roo', condicion: 'Crédito' },
+      { orden: 40, dia: 'Viernes', tienda: 'Frutería 5', condicion: 'Contado' },
+      { orden: 41, dia: 'Viernes', tienda: 'Tortillería Terminal', condicion: 'Contado' }
+    ];
+
+    function emptyCounts() {
+      const obj = {};
+      PRESENTATIONS.forEach(p => { obj[p.key] = 0; });
+      return obj;
+    }
 
     // =========================================================================
     // 2. ESTADO GLOBAL Y PERSISTENCIA LOCAL
     // =========================================================================
-    function emptyCounts() {
-      return { c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0, gf25: 0 };
-    }
-
-    function normalizeRuta(r, idx) {
-      const sug = r.suggested || {};
-      return {
-        id: r.id || ('store_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
-        orden: Number(r.orden) || (idx + 1),
-        dia: String(r.dia || 'Miércoles').trim(),
-        tienda: String(r.tienda || '').trim(),
-        condicion: String(r.condicion || 'Contado').trim(),
-        visitado: String(r.visitado || 'Pendiente').trim() || 'Pendiente',
-        facturado: Boolean(r.facturado),
-        c3: Number(r.c3) || 0,
-        c5: Number(r.c5) || 0,
-        c15: Number(r.c15) || 0,
-        e4: Number(r.e4) || 0,
-        e12: Number(r.e12) || 0,
-        cp2: Number(r.cp2) || 0,
-        cc2: Number(r.cc2) || 0,
-        gf25: Number(r.gf25) || 0,
-        suggested: {
-          c3: Number(sug.c3) || 0,
-          c5: Number(sug.c5) || 0,
-          c15: Number(sug.c15) || 0,
-          e4: Number(sug.e4) || 0,
-          e12: Number(sug.e12) || 0,
-          cp2: Number(sug.cp2) || 0,
-          cc2: Number(sug.cc2) || 0,
-          gf25: Number(sug.gf25) || 0
-        }
-      };
-    }
-
     let pushTimer = null;
     let state = {
       activeTab: 'hoy',
@@ -304,7 +307,7 @@
       expandedStoreId: null,
       packedStock: emptyCounts(),
       bakeBatches: { coricos: 1, empanadas: 1, coyotas: 0, galletasFresa: 0 },
-      rutas: [],
+      rutas: DEFAULT_STORES.map((s, idx) => normalizeRuta({ ...s, visitado: 'Pendiente', ...emptyCounts() }, idx)),
       inventory: JSON.parse(JSON.stringify(DEFAULT_INVENTORY))
     };
 
@@ -342,15 +345,15 @@
     }
 
     // =========================================================================
-    // 3. SINCRONIZACIÓN EN VIVO CON GOOGLE DRIVE (FETCH + JSONP ANTI-CORS)
+    // 3. SINCRONIZACIÓN EN VIVO CON GOOGLE DRIVE (APPS SCRIPT + GVIZ DIRECTO)
     // =========================================================================
-    function fetchViaJsonp(url) {
+    function fetchSheetViaGviz(sheetName) {
       return new Promise((resolve, reject) => {
-        const cbName = '__rosy_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const cbName = '__gviz_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
-          reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));
+          reject(new Error('Timeout leyendo ' + sheetName));
         }, 12000);
 
         function cleanup() {
@@ -359,20 +362,73 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        window[cbName] = function(data) {
+        window[cbName] = function(resp) {
           cleanup();
-          resolve(data);
+          if (!resp || resp.status === 'error') {
+            reject(new Error('Error en respuesta gviz'));
+            return;
+          }
+          resolve(resp.table);
         };
 
         script.onerror = function() {
           cleanup();
-          reject(new Error('El script de Google no respondió con JSONP (revisa permisos: Cualquier persona)'));
+          reject(new Error('No se pudo leer la hoja pública'));
         };
 
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
+        script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=out:json;responseHandler:${cbName}&t=${Date.now()}`;
         document.head.appendChild(script);
       });
+    }
+
+    function parseGvizRutas(table) {
+      if (!table || !Array.isArray(table.rows)) return [];
+      const out = [];
+      table.rows.forEach((row) => {
+        const c = row.c || [];
+        const val = (i) => (c[i] && c[i].v !== null && c[i].v !== undefined) ? c[i].v : '';
+        const tienda = String(val(2) || '').trim();
+        if (!tienda || tienda.toUpperCase().includes('TOTAL') || tienda.toLowerCase().includes('tienda / cliente')) return;
+        out.push({
+          orden: Number(val(0)) || (out.length + 1),
+          dia: String(val(1) || 'Miércoles').trim(),
+          tienda,
+          condicion: String(val(3) || 'Contado').trim(),
+          visitado: String(val(4) || 'Pendiente').trim() || 'Pendiente',
+          c3: Number(val(5)) || 0,
+          c5: Number(val(6)) || 0,
+          c15: Number(val(7)) || 0,
+          e4: Number(val(8)) || 0,
+          e12: Number(val(9)) || 0,
+          cp2: Number(val(10)) || 0,
+          cc2: Number(val(11)) || 0,
+          gf25: Number(val(14)) || 0
+        });
+      });
+      return out;
+    }
+
+    function parseGvizBodega(table) {
+      if (!table || !Array.isArray(table.rows)) return [];
+      const out = [];
+      table.rows.forEach((row) => {
+        const c = row.c || [];
+        const val = (i) => (c[i] && c[i].v !== null && c[i].v !== undefined) ? c[i].v : '';
+        const id = String(val(0) || '').trim();
+        const name = String(val(1) || '').trim();
+        if (!id.startsWith('INS-') || !name) return;
+        out.push({
+          id,
+          name,
+          category: String(val(2) || 'General').trim(),
+          unit: String(val(3) || 'pieza').trim(),
+          cost: Number(val(4)) || 0,
+          stock: Number(val(5)) || 0,
+          weeklyEst: Number(val(6)) || 1,
+          minStock: Number(val(7)) || 1
+        });
+      });
+      return out;
     }
 
     function extractRutasArray(data) {
@@ -423,39 +479,39 @@
       const icon = document.getElementById('syncIconSvg');
       if (icon) icon.classList.add('spin-sync');
 
-      let data = null;
+      let parsedRutas = [];
+      let parsedBodega = [];
+
+      // Vía 1: Fetch limpio al Apps Script
       try {
-        // Intento 1: Fetch estándar con seguimiento de redirección
-        const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
-          method: 'GET',
-          redirect: 'follow'
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const text = await res.text();
-        data = JSON.parse(text);
-      } catch (fetchErr) {
-        // Intento 2: Túnel JSONP (evita bloqueos CORS de Google Apps Script en móviles/GitHub)
+        const res = await fetch(SCRIPT_URL);
+        if (res.ok) {
+          const data = await res.json();
+          parsedRutas = extractRutasArray(data);
+          if (data && Array.isArray(data.bodega)) parsedBodega = data.bodega;
+        }
+      } catch (e) {
+        console.warn('Fetch Apps Script omitido, usando lectura directa de hoja:', e);
+      }
+
+      // Vía 2 (Respaldo automático anti-CORS): Lectura directa de Google Sheets vía gviz
+      if (parsedRutas.length === 0) {
         try {
-          data = await fetchViaJsonp(SCRIPT_URL);
-        } catch (jsonpErr) {
-          state.syncStatus = 'offline';
-          state.syncError = 'Google bloqueó la lectura o falta actualizar el Script con soporte JSONP.';
-          renderAll();
-          if (manual) showToast('No se pudo leer Sheets: revisa el botón "Script Sheets"', 'error');
-          if (icon) icon.classList.remove('spin-sync');
-          return;
+          const [rutasTable, bodegaTable] = await Promise.all([
+            fetchSheetViaGviz('Rutas_y_Entregas_Semana'),
+            fetchSheetViaGviz('Bodega_e_Insumos').catch(() => null)
+          ]);
+          parsedRutas = parseGvizRutas(rutasTable);
+          if (bodegaTable) parsedBodega = parseGvizBodega(bodegaTable);
+        } catch (gvizErr) {
+          console.warn('Fallo gviz:', gvizErr);
         }
       }
 
-      try {
-        const parsedRutas = extractRutasArray(data);
-        if (parsedRutas.length > 0) {
-          state.rutas = parsedRutas.map((r, idx) => normalizeRuta(r, idx));
-        }
-
-        const rawBodega = data && (data.bodega || data.Bodega || data.inventory);
-        if (Array.isArray(rawBodega) && rawBodega.length > 0) {
-          state.inventory = rawBodega.map((item, idx) => {
+      if (parsedRutas.length > 0) {
+        state.rutas = parsedRutas.map((r, idx) => normalizeRuta(r, idx));
+        if (parsedBodega.length > 0) {
+          state.inventory = parsedBodega.map((item, idx) => {
             const def = DEFAULT_INVENTORY[idx] || {};
             return {
               id: item.id || def.id || ('INS-' + (idx + 1)),
@@ -469,21 +525,51 @@
             };
           });
         }
-
         state.syncStatus = 'live';
         state.syncError = '';
         state.lastSync = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
         saveLocal();
         renderAll();
         if (manual) showToast('Sincronizado: ' + state.rutas.length + ' tiendas cargadas', 'success');
-      } catch (parseErr) {
+      } else {
         state.syncStatus = 'offline';
-        state.syncError = 'Respuesta inválida de Google Sheets.';
+        state.syncError = '';
         renderAll();
-        if (manual) showToast('Error leyendo datos de Sheets', 'error');
-      } finally {
-        if (icon) icon.classList.remove('spin-sync');
+        if (manual) showToast('Trabajando con lista local de 41 tiendas (guardado en dispositivo)', 'info');
       }
+
+      if (icon) icon.classList.remove('spin-sync');
+    }
+
+    function normalizeRuta(r, idx) {
+      const sug = r.suggested || {};
+      return {
+        id: r.id || ('store_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+        orden: Number(r.orden) || (idx + 1),
+        dia: String(r.dia || 'Miércoles').trim(),
+        tienda: String(r.tienda || '').trim(),
+        condicion: String(r.condicion || 'Contado').trim(),
+        visitado: String(r.visitado || 'Pendiente').trim() || 'Pendiente',
+        facturado: Boolean(r.facturado),
+        c3: Number(r.c3) || 0,
+        c5: Number(r.c5) || 0,
+        c15: Number(r.c15) || 0,
+        e4: Number(r.e4) || 0,
+        e12: Number(r.e12) || 0,
+        cp2: Number(r.cp2) || 0,
+        cc2: Number(r.cc2) || 0,
+        gf25: Number(r.gf25) || 0,
+        suggested: {
+          c3: Number(sug.c3) || 0,
+          c5: Number(sug.c5) || 0,
+          c15: Number(sug.c15) || 0,
+          e4: Number(sug.e4) || 0,
+          e12: Number(sug.e12) || 0,
+          cp2: Number(sug.cp2) || 0,
+          cc2: Number(sug.cc2) || 0,
+          gf25: Number(sug.gf25) || 0
+        }
+      };
     }
 
     function schedulePushToDrive() {
@@ -831,15 +917,14 @@
 
       return `
         <!-- Aviso si no cargaron las tiendas de Google Sheets -->
-        ${state.rutas.length <= 1 ? `
+        ${state.rutas.length === 0 ? `
           <div class="card-editorial p-4 border-amberWarm-border bg-amberWarm-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p class="text-xs font-bold text-espresso">${state.syncError ? escapeHtml(state.syncError) : `Solo se cargaron ${state.rutas.length} tienda(s) desde Sheets`}</p>
-              <p class="text-xs text-espresso-muted mt-0.5">Copia el código actualizado (incluye túnel JSONP anti-bloqueo), pégalo en <strong>Extensiones → Apps Script</strong> y dale <strong>Nueva versión</strong>.</p>
+              <p class="text-xs font-bold text-espresso">No hay tiendas cargadas</p>
+              <p class="text-xs text-espresso-muted mt-0.5">Agrega una tienda nueva o sincroniza con tu hoja.</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button onclick="pullFromDrive(true)" class="px-3 py-2 rounded-xl bg-white border border-amberWarm-border text-espresso text-xs font-bold">Reintentar</button>
-              <button onclick="openScriptHelpModal()" class="px-3.5 py-2 rounded-xl bg-amberWarm text-white text-xs font-bold">Copiar Code.gs</button>
+              <button onclick="pullFromDrive(true)" class="px-3 py-2 rounded-xl bg-white border border-amberWarm-border text-espresso text-xs font-bold">Sincronizar</button>
             </div>
           </div>
         ` : ''}
@@ -1424,15 +1509,11 @@ const SHEET_BODEGA = "Bodega_e_Insumos";
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const data = {
+    ok: true,
     rutas: readRutas(ss.getSheetByName(SHEET_RUTAS)),
     bodega: readBodega(ss.getSheetByName(SHEET_BODEGA)),
     updatedAt: new Date().toISOString()
   };
-  const cb = e && e.parameter && e.parameter.callback;
-  if (cb) {
-    return ContentService.createTextOutput(cb + "(" + JSON.stringify(data) + ");")
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
   return jsonResponse(data);
 }
 
