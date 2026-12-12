@@ -3,48 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>El Horno de Rosy • En Vivo con Drive</title>
-  <!-- Tailwind CSS -->
+  <title>El Horno de Rosy — Control Operativo</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS para respaldo Excel (.xlsx) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
-            cream: '#FDF8F5',
-            sand: '#F3E5D8',
-            warmBorder: '#E5D3C3',
+            canvas: '#FAF8F5',
+            surface: '#FFFFFF',
+            borderWarm: '#EAE5DF',
+            espresso: {
+              DEFAULT: '#1C1917',
+              muted: '#57534E',
+              faint: '#A8A29E'
+            },
             terracotta: {
               DEFAULT: '#8D4925',
-              dark: '#6F371A',
-              light: '#F8EBE4'
-            },
-            espresso: {
-              DEFAULT: '#3E2723',
-              light: '#6D4C41'
+              hover: '#733B1D',
+              soft: '#FBF3EE',
+              border: '#EED6C7'
             },
             sage: {
-              DEFAULT: '#2E7D32',
-              light: '#E8F5E9',
-              dark: '#1B5E20'
+              DEFAULT: '#2E7D5B',
+              soft: '#EDF7F2',
+              border: '#C6E7D7'
             },
             amberWarm: {
-              DEFAULT: '#EF6C00',
-              light: '#FFF3E0'
+              DEFAULT: '#D97706',
+              soft: '#FEF7EC',
+              border: '#FDE1B6'
             },
-            crimson: {
-              DEFAULT: '#C62828',
-              light: '#FFEBEE'
+            crimsonWarm: {
+              DEFAULT: '#C83E3B',
+              soft: '#FDF1F1',
+              border: '#F7CACA'
             }
           }
         }
@@ -53,1482 +53,1535 @@
   </script>
   <style>
     body {
-      background-color: #FDF8F5;
-      color: #3E2723;
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
     }
-    .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @keyframes slideUpFade {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
+    .card-editorial {
+      background: #FFFFFF;
+      border: 1px solid #EAE5DF;
+      border-radius: 1.125rem;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
     }
-    .animate-toast { animation: slideUpFade 0.22s ease-out forwards; }
     @keyframes spinSlow {
+      from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-    .spin-sync { animation: spinSlow 0.9s linear infinite; }
+    .spin-sync { animation: spinSlow 1.1s linear infinite; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-24 md:pb-8">
+<body class="min-h-screen flex flex-col pb-24 sm:pb-10">
 
-  <!-- ENCABEZADO SUPERIOR CON ESTADO EN VIVO -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-warmBorder shadow-2xs">
-    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2">
-      <!-- Marca y estado de sincronización -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terracotta to-espresso text-white flex items-center justify-center shadow-xs shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 6h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zm4 8h6m-7-4h.01M12 10h.01M16 10h.01"/>
+  <!-- Barra Superior Editorial -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur-md border-b border-borderWarm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Identidad + Estado de Sincronización -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-terracotta text-white flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 0-8 2.8-8 6.5 0 2.1 1.2 3.9 3 5v3.5a2 2 0 002 2h6a2 2 0 002-2V14.5c1.8-1.1 3-2.9 3-5C20 5.8 16.5 3 12 3z"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="font-display font-extrabold text-base sm:text-lg text-espresso leading-tight truncate">El Horno de Rosy</h1>
-          <div id="syncBadgeArea" class="mt-0.5 flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-espresso truncate">El Horno de Rosy</h1>
+            <div id="syncStatusBadge"></div>
+          </div>
+          <p class="text-[11px] text-espresso-muted truncate">Navojoa, Son. • Taller, Reparto y Bodega</p>
         </div>
       </div>
 
-      <!-- Botones de acción rápida -->
+      <!-- Acciones Globales -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="pullFromDrive(true)" id="btnManualSync" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sand hover:bg-amber-100/80 text-espresso text-xs font-bold border border-warmBorder transition active:scale-95" title="Actualizar datos desde Google Drive">
-          <svg id="syncIconSvg" class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <button onclick="openScriptHelpModal()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white hover:bg-[#F5F0E8] text-espresso text-xs font-semibold border border-borderWarm transition active:scale-95" title="Código de Google Sheets (configurar 1 sola vez)">
+          <svg class="w-3.5 h-3.5 text-espresso-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          <span class="hidden md:inline">Script Sheets (1 sola vez)</span>
+          <span class="md:hidden">Script</span>
+        </button>
+
+        <button onclick="pullFromDrive(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-espresso hover:bg-[#292524] text-white text-xs font-semibold transition active:scale-95 shadow-2xs" title="Sincronizar con Google Drive">
+          <svg id="syncIconSvg" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
           </svg>
-          <span class="hidden sm:inline">Sincronizar</span>
-        </button>
-
-        <button onclick="exportBackupExcel()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold shadow-2xs transition active:scale-95" title="Descargar copia Excel (.xlsx)">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-          </svg>
-          <span class="hidden sm:inline">Respaldo Excel</span>
-        </button>
-
-        <button onclick="openSettingsModal()" class="p-2 rounded-xl bg-cream hover:bg-sand text-espresso-light border border-warmBorder transition active:scale-95" title="Configuración de enlace Drive">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
+          <span>Sincronizar</span>
         </button>
       </div>
     </div>
 
-    <!-- NAVEGACIÓN DESKTOP (4 PESTAÑAS) -->
-    <nav class="hidden md:block bg-cream/90 border-t border-warmBorder">
-      <div class="max-w-6xl mx-auto px-6 py-2 flex gap-2" id="desktopNav"></div>
+    <!-- Navegación Desktop (3 Pestañas Limpias) -->
+    <nav class="hidden sm:block max-w-5xl mx-auto px-4 pb-2.5">
+      <div class="inline-flex p-1 rounded-xl bg-[#EFECE6] border border-borderWarm gap-1">
+        <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-pill px-4 py-1.5 rounded-lg text-xs font-semibold transition">1. Hoy (Taller y Carga)</button>
+        <button onclick="switchTab('rutas')" data-tab="rutas" class="nav-pill px-4 py-1.5 rounded-lg text-xs font-semibold transition">2. Rutas y Entregas</button>
+        <button onclick="switchTab('bodega')" data-tab="bodega" class="nav-pill px-4 py-1.5 rounded-lg text-xs font-semibold transition">3. Hornear y Bodega</button>
+      </div>
     </nav>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6" id="mainView"></main>
+  <!-- Contenedor Principal -->
+  <main id="appContainer" class="flex-1 max-w-5xl w-full mx-auto px-4 pt-4 sm:pt-6 space-y-5"></main>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR EN CELULAR -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-warmBorder shadow-[0_-4px_16px_rgba(62,39,35,0.08)]">
-    <div class="grid grid-cols-4 gap-1 px-2 py-1.5" id="mobileNav"></div>
+  <!-- Navegación Inferior Móvil (3 Pestañas Limpias) -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderWarm px-2 py-1.5">
+    <div class="grid grid-cols-3 gap-1">
+      <button onclick="switchTab('hoy')" data-tab="hoy" class="mobile-nav-pill flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        <span>1. Hoy</span>
+      </button>
+      <button onclick="switchTab('rutas')" data-tab="rutas" class="mobile-nav-pill flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>2. Rutas</span>
+      </button>
+      <button onclick="switchTab('bodega')" data-tab="bodega" class="mobile-nav-pill flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/></svg>
+        <span>3. Hornear / Bodega</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- MODAL REUTILIZABLE -->
-  <div id="appModal" class="fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div id="appModalBox" class="bg-white rounded-3xl border border-warmBorder shadow-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5"></div>
+  <!-- Modal / Drawer Dinámico -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-espresso/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modalContent" class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-2xl border border-borderWarm shadow-xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto"></div>
   </div>
 
-  <!-- NOTIFICACIONES TOAST -->
-  <div id="toastArea" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Notificación Toast -->
+  <div id="toastContainer" class="fixed top-16 right-4 left-4 sm:left-auto sm:w-88 z-50 pointer-events-none flex flex-col gap-2"></div>
 
   <script>
     // =========================================================================
-    // 1. CONFIGURACIÓN EN VIVO CON GOOGLE APPS SCRIPT + CATÁLOGOS
+    // 1. CONFIGURACIÓN, CATÁLOGO DE PRODUCTOS Y RECETAS
     // =========================================================================
-    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXqsiYOognQ9CIvpytw4mnMMMLbrELP7Qq4pjMdm8e6JIdOpRHxnDRNHVzi-YpTJfCCw/exec';
-    const STORAGE_KEY = 'horno_rosy_live_v4';
-    const URL_STORAGE_KEY = 'horno_rosy_script_url_v4';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyqbH9VUAiTdvdS_9L3e9uwAierIYi-wVqJsg4-UDSpTIGZDeOueJZKxO3UJToGZGV78A/exec';
+    const STORAGE_KEY = 'horno_rosy_state_v5';
 
     const PRESENTATIONS = [
-      { id: 'c3', product: 'corico', label: 'Coricos Bolsa 3 pzs', short: 'Corico B3', pieces: 3, price: 8.50, packType: 'bolsa' },
-      { id: 'c5', product: 'corico', label: 'Coricos Bolsa 5 pzs', short: 'Corico B5', pieces: 5, price: 14.00, packType: 'bolsa' },
-      { id: 'c15', product: 'corico', label: 'Coricos Caja 15 pzs', short: 'Corico C15', pieces: 15, price: 40.00, packType: 'caja' },
-      { id: 'e4', product: 'empanada', label: 'Empanadas Bolsa 4 pzs', short: 'Emp B4', pieces: 4, price: 16.00, packType: 'bolsa' },
-      { id: 'e12', product: 'empanada', label: 'Empanadas Caja 12 pzs', short: 'Emp C12', pieces: 12, price: 45.00, packType: 'caja' },
-      { id: 'cp2', product: 'coyota_piloncillo', label: 'Coyota Piloncillo 2p', short: 'Coy Pil B2', pieces: 2, price: 20.00, packType: 'bolsa' },
-      { id: 'cc2', product: 'coyota_cajeta', label: 'Coyota Cajeta 2p', short: 'Coy Caj B2', pieces: 2, price: 20.00, packType: 'bolsa' }
+      { key: 'c3', label: 'Coricos Bolsa 3 pz', short: 'Coricos B3', pieces: 3, price: 8.50, color: 'bg-amber-500' },
+      { key: 'c5', label: 'Coricos Bolsa 5 pz', short: 'Coricos B5', pieces: 5, price: 14.00, color: 'bg-amber-600' },
+      { key: 'c15', label: 'Coricos Caja 15 pz', short: 'Coricos C15', pieces: 15, price: 40.00, color: 'bg-terracotta' },
+      { key: 'e4', label: 'Empanadas Bolsa 4 pz', short: 'Empanadas B4', pieces: 4, price: 16.00, color: 'bg-orange-500' },
+      { key: 'e12', label: 'Empanadas Caja 12 pz', short: 'Empanadas C12', pieces: 12, price: 45.00, color: 'bg-orange-700' },
+      { key: 'cp2', label: 'Coyota Piloncillo 2 pz', short: 'Coyota Pil B2', pieces: 2, price: 20.00, color: 'bg-yellow-700' },
+      { key: 'cc2', label: 'Coyota Cajeta 2 pz', short: 'Coyota Caj B2', pieces: 2, price: 20.00, color: 'bg-amber-800' },
+      { key: 'gf25', label: 'Galletas de Fresa 25 pz', short: 'Galletas Fresa 25', pieces: 25, price: 28.00, color: 'bg-rose-500' }
     ];
 
     const RECIPES = {
-      corico: {
-        id: 'corico',
-        name: 'Coricos Tradicionales',
-        badge: 'Maíz • 112 pzs/lote',
+      coricos: {
+        id: 'coricos',
+        name: 'Lote de Coricos Tradicionales',
         yieldPieces: 112,
-        ingredients: {
-          maseca: 1.000,
-          manteca: 0.500,
-          azucar: 0.400,
-          huevo: 5,
-          leche_liq: 0.250,
-          leche_polvo: 0.030,
-          rexal: 0.010,
-          vainilla: 0.015
-        }
+        bakeTime: '25 min',
+        ingredients: [
+          { id: 'INS-01', qty: 1.0 },
+          { id: 'INS-03', qty: 0.5 },
+          { id: 'INS-04', qty: 0.35 },
+          { id: 'INS-06', qty: 4 },
+          { id: 'INS-12', qty: 0.02 },
+          { id: 'INS-13', qty: 0.02 }
+        ]
       },
-      empanada: {
-        id: 'empanada',
-        name: 'Empanadas de Cajeta',
-        badge: 'Trigo • 112 pzs/lote',
-        yieldPieces: 112,
-        ingredients: {
-          harina_selecta: 1.000,
-          manteca: 0.350,
-          azucar: 0.195,
-          huevo: 2,
-          leche_liq: 0.325,
-          cajeta: 0.450,
-          rexal: 0.010,
-          vainilla: 0.015
-        }
+      empanadas: {
+        id: 'empanadas',
+        name: 'Lote de Empanadas de Cajeta',
+        yieldPieces: 90,
+        bakeTime: '30 min',
+        ingredients: [
+          { id: 'INS-02', qty: 1.0 },
+          { id: 'INS-03', qty: 0.45 },
+          { id: 'INS-04', qty: 0.15 },
+          { id: 'INS-09', qty: 0.65 },
+          { id: 'INS-07', qty: 0.25 }
+        ]
       },
-      coyota_piloncillo: {
-        id: 'coyota_piloncillo',
-        name: 'Coyotas Piloncillo',
-        badge: 'Trigo • 38 pzs/lote',
-        yieldPieces: 38,
-        ingredients: {
-          harina_selecta: 1.000,
-          manteca: 0.480,
-          azucar: 0.170,
-          piloncillo: 0.950
-        }
+      coyotas: {
+        id: 'coyotas',
+        name: 'Lote de Coyotas (Piloncillo / Cajeta)',
+        yieldPieces: 34,
+        bakeTime: '28 min',
+        ingredients: [
+          { id: 'INS-02', qty: 1.0 },
+          { id: 'INS-03', qty: 0.5 },
+          { id: 'INS-10', qty: 0.5 },
+          { id: 'INS-09', qty: 0.3 }
+        ]
       },
-      coyota_cajeta: {
-        id: 'coyota_cajeta',
-        name: 'Coyotas Cajeta',
-        badge: 'Trigo • 38 pzs/lote',
-        yieldPieces: 38,
-        ingredients: {
-          harina_selecta: 1.000,
-          manteca: 0.480,
-          azucar: 0.170,
-          cajeta: 0.950
-        }
+      galletasFresa: {
+        id: 'galletasFresa',
+        name: 'Lote de Galletas de Leche c/ Fresa',
+        yieldPieces: 150,
+        bakeTime: '20 min',
+        ingredients: [
+          { id: 'INS-02', qty: 1.0 },
+          { id: 'INS-03', qty: 0.4 },
+          { id: 'INS-04', qty: 0.35 },
+          { id: 'INS-08', qty: 0.15 },
+          { id: 'INS-06', qty: 3 },
+          { id: 'INS-11', qty: 0.35 }
+        ]
       }
     };
 
-    // Fallback inicial de Bodega (16 insumos exactos mapeables con Sheet)
-    const INITIAL_BODEGA = [
-      { id: 'INS-01', key: 'manteca', nombre: 'Manteca Primor', categoria: 'Materia Prima', unidad: 'kg', costo: 57.00, stock: 12.0, consumoSem: 0, minimo: 6.0 },
-      { id: 'INS-02', key: 'maseca', nombre: 'Maseca (Harina de maíz)', categoria: 'Materia Prima', unidad: 'kg', costo: 18.00, stock: 20.0, consumoSem: 0, minimo: 8.0 },
-      { id: 'INS-03', key: 'harina_selecta', nombre: 'Harina Selecta (Trigo)', categoria: 'Materia Prima', unidad: 'kg', costo: 16.00, stock: 20.0, consumoSem: 0, minimo: 8.0 },
-      { id: 'INS-04', key: 'azucar', nombre: 'Azúcar estándar', categoria: 'Materia Prima', unidad: 'kg', costo: 23.00, stock: 14.0, consumoSem: 0, minimo: 5.0 },
-      { id: 'INS-05', key: 'leche_polvo', nombre: 'Leche en polvo', categoria: 'Materia Prima', unidad: 'kg', costo: 150.00, stock: 2.0, consumoSem: 0, minimo: 0.8 },
-      { id: 'INS-06', key: 'leche_liq', nombre: 'Leche líquida', categoria: 'Materia Prima', unidad: 'L', costo: 26.00, stock: 8.0, consumoSem: 0, minimo: 3.0 },
-      { id: 'INS-07', key: 'huevo', nombre: 'Huevo fresco', categoria: 'Materia Prima', unidad: 'pzas', costo: 2.00, stock: 90, consumoSem: 0, minimo: 36 },
-      { id: 'INS-08', key: 'cajeta', nombre: 'Cajeta horneable', categoria: 'Rellenos', unidad: 'kg', costo: 85.00, stock: 10.0, consumoSem: 0, minimo: 4.0 },
-      { id: 'INS-09', key: 'piloncillo', nombre: 'Piloncillo molido', categoria: 'Rellenos', unidad: 'kg', costo: 72.00, stock: 6.0, consumoSem: 0, minimo: 2.5 },
-      { id: 'INS-10', key: 'rexal', nombre: 'Polvo para hornear (Rexal)', categoria: 'Aditivos', unidad: 'kg', costo: 60.00, stock: 1.0, consumoSem: 0, minimo: 0.3 },
-      { id: 'INS-11', key: 'vainilla', nombre: 'Vainilla', categoria: 'Aditivos', unidad: 'L', costo: 29.00, stock: 1.0, consumoSem: 0, minimo: 0.3 },
-      { id: 'INS-12', key: 'conservadores', nombre: 'Sal y conservadores', categoria: 'Aditivos', unidad: 'lote', costo: 2.50, stock: 30, consumoSem: 0, minimo: 10 },
-      { id: 'INS-13', key: 'bolsa', nombre: 'Bolsas celofán c/adhesivo', categoria: 'Empaque', unidad: 'pzas', costo: 0.17, stock: 1200, consumoSem: 0, minimo: 400 },
-      { id: 'INS-14', key: 'caja', nombre: 'Cajas panadería', categoria: 'Empaque', unidad: 'pzas', costo: 3.00, stock: 150, consumoSem: 0, minimo: 40 },
-      { id: 'INS-15', key: 'etiqueta', nombre: 'Etiquetas NOM-051', categoria: 'Empaque', unidad: 'pzas', costo: 0.15, stock: 1200, consumoSem: 0, minimo: 400 },
-      { id: 'INS-16', key: 'gas_horno', nombre: 'Gas LP Horno (reserva)', categoria: 'Operación', unidad: 'L', costo: 11.50, stock: 60, consumoSem: 15, minimo: 20 }
-    ];
-
-    // Exactas 36 paradas de Google Keep (20 Miércoles + 16 Viernes)
-    const INITIAL_RUTAS = [
-      // MIÉRCOLES (20)
-      { orden: 1, dia: 'Miércoles', tienda: 'Súper 1 Hidalgo', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 2, dia: 'Miércoles', tienda: 'Copias Otero', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 3, dia: 'Miércoles', tienda: 'Adonai', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 4, dia: 'Miércoles', tienda: 'Súper 1 Aeropuerto', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 5, dia: 'Miércoles', tienda: 'Súper 1 Allende', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 6, dia: 'Miércoles', tienda: 'Elotes Borbón', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 7, dia: 'Miércoles', tienda: 'Frutería 5', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 8, dia: 'Miércoles', tienda: 'Pescadería', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 9, dia: 'Miércoles', tienda: 'Toyes Desnivel', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 10, dia: 'Miércoles', tienda: 'Toyes Pesqueira', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 11, dia: 'Miércoles', tienda: 'Súper 1 San Ignacio', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 12, dia: 'Miércoles', tienda: 'Súper San Ignacio', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 13, dia: 'Miércoles', tienda: 'Carnitas', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 14, dia: 'Miércoles', tienda: 'Coyotas No Reelección', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 15, dia: 'Miércoles', tienda: 'Frutería Periférico', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 16, dia: 'Miércoles', tienda: 'Bachoco Morelos', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 17, dia: 'Miércoles', tienda: 'Tortillería Periférico', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 18, dia: 'Miércoles', tienda: 'DM Quintana Roo', condicion: 'Cobro', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 19, dia: 'Miércoles', tienda: 'Tortillería Terminal', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 20, dia: 'Miércoles', tienda: 'Tortillería Reforma', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-
-      // VIERNES (16)
-      { orden: 21, dia: 'Viernes', tienda: 'Rehilete Banqueta', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 22, dia: 'Viernes', tienda: 'Rehilete Pesqueira', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 23, dia: 'Viernes', tienda: 'Toyes Pesqueira', condicion: 'Factura', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 24, dia: 'Viernes', tienda: 'Rehilete', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 25, dia: 'Viernes', tienda: 'Exp Centenario', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 26, dia: 'Viernes', tienda: 'DM Matamoros', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 27, dia: 'Viernes', tienda: 'DM Talamante', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 28, dia: 'Viernes', tienda: 'Frutería 5', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 29, dia: 'Viernes', tienda: 'Tortillería Terminal Cuauhtémoc', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 30, dia: 'Viernes', tienda: 'DM Quintana Roo', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 31, dia: 'Viernes', tienda: 'Dogos Morelos', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 32, dia: 'Viernes', tienda: 'Rehilete Cuauhtémoc', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 33, dia: 'Viernes', tienda: 'Elotes Borbón', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 34, dia: 'Viernes', tienda: 'Rapiditas', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 35, dia: 'Viernes', tienda: 'La Mejor', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      { orden: 36, dia: 'Viernes', tienda: 'Elotes Borbón Jiménez', condicion: 'Contado', visitado: 'Pendiente', c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 }
+    const DEFAULT_INVENTORY = [
+      { id: 'INS-01', name: 'Maseca (harina de maíz)', category: 'Harinas', unit: 'kg', cost: 18, stock: 0, weeklyEst: 15, minStock: 10 },
+      { id: 'INS-02', name: 'Harina de trigo (Selecta)', category: 'Harinas', unit: 'kg', cost: 16, stock: 0, weeklyEst: 12, minStock: 10 },
+      { id: 'INS-03', name: 'Manteca vegetal (Primor)', category: 'Grasas', unit: 'kg', cost: 57, stock: 0, weeklyEst: 12, minStock: 6 },
+      { id: 'INS-04', name: 'Azúcar estándar', category: 'Endulzantes', unit: 'kg', cost: 23, stock: 0, weeklyEst: 8.5, minStock: 5 },
+      { id: 'INS-05', name: 'Azúcar glass', category: 'Endulzantes', unit: 'kg', cost: 52, stock: 0, weeklyEst: 0.5, minStock: 1 },
+      { id: 'INS-06', name: 'Huevo fresco', category: 'Lácteos y Huevo', unit: 'pieza', cost: 2, stock: 0, weeklyEst: 95, minStock: 60 },
+      { id: 'INS-07', name: 'Leche líquida entera', category: 'Lácteos y Huevo', unit: 'litro', cost: 26, stock: 0, weeklyEst: 7, minStock: 4 },
+      { id: 'INS-08', name: 'Leche en polvo', category: 'Lácteos y Huevo', unit: 'kg', cost: 150, stock: 0, weeklyEst: 0.6, minStock: 1 },
+      { id: 'INS-09', name: 'Cajeta de leche horneable', category: 'Rellenos', unit: 'kg', cost: 85, stock: 0, weeklyEst: 5, minStock: 4 },
+      { id: 'INS-10', name: 'Piloncillo cono / molido', category: 'Rellenos', unit: 'kg', cost: 72, stock: 0, weeklyEst: 1, minStock: 2 },
+      { id: 'INS-11', name: 'Relleno fresa/cereza horneable', category: 'Rellenos', unit: 'kg', cost: 65, stock: 0, weeklyEst: 0.5, minStock: 1 },
+      { id: 'INS-12', name: 'Polvo para hornear (Rexal)', category: 'Aditivos', unit: 'kg', cost: 60, stock: 0, weeklyEst: 0.3, minStock: 0.5 },
+      { id: 'INS-13', name: 'Esencia de vainilla', category: 'Aditivos', unit: 'litro', cost: 29, stock: 0, weeklyEst: 0.4, minStock: 0.5 },
+      { id: 'INS-14', name: 'Bolsa de celofán c/adhesivo', category: 'Empaque', unit: 'pieza', cost: 0.165, stock: 0, weeklyEst: 500, minStock: 400 },
+      { id: 'INS-15', name: 'Caja cartón panadería', category: 'Empaque', unit: 'pieza', cost: 3, stock: 0, weeklyEst: 40, minStock: 30 },
+      { id: 'INS-16', name: 'Etiqueta térmica NOM-051', category: 'Empaque', unit: 'pieza', cost: 0.15, stock: 0, weeklyEst: 540, minStock: 400 }
     ];
 
     // =========================================================================
-    // 2. ESTADO GLOBAL Y SINCRONIZACIÓN CON GOOGLE APPS SCRIPT
+    // 2. ESTADO GLOBAL Y PERSISTENCIA LOCAL
     // =========================================================================
-    let state = {
-      activeTab: 'hoy',
-      routeFilter: 'Todas', // 'Todas' | 'Miércoles' | 'Viernes' | 'Pendientes'
-      bakeFilter: 'Toda la Semana', // 'Toda la Semana' | 'Miércoles' | 'Viernes'
-      searchQuery: '',
-      expandedCards: {}, // índice de tienda desplegada para cantidades
-      baggedToday: { c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 },
-      rutas: JSON.parse(JSON.stringify(INITIAL_RUTAS)),
-      bodega: JSON.parse(JSON.stringify(INITIAL_BODEGA)),
-      bakeHistory: []
-    };
-
-    let syncMeta = {
-      status: 'syncing', // 'live' | 'syncing' | 'offline'
-      lastSyncText: 'Conectando...',
-      pendingPush: false
-    };
-
-    let pushDebounceTimer = null;
-
-    function getScriptUrl() {
-      return localStorage.getItem(URL_STORAGE_KEY) || DEFAULT_SCRIPT_URL;
+    function emptyCounts() {
+      return { c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0, gf25: 0 };
     }
 
-    function mapBodegaKey(item) {
-      if (item.key) return item.key;
-      const n = (item.nombre || '').toLowerCase();
-      if (n.includes('manteca')) return 'manteca';
-      if (n.includes('maseca')) return 'maseca';
-      if (n.includes('selecta') || n.includes('trigo')) return 'harina_selecta';
-      if (n.includes('azúcar') || n.includes('azucar')) return 'azucar';
-      if (n.includes('polvo') && n.includes('leche')) return 'leche_polvo';
-      if (n.includes('líquida') || n.includes('liquida')) return 'leche_liq';
-      if (n.includes('huevo')) return 'huevo';
-      if (n.includes('cajeta')) return 'cajeta';
-      if (n.includes('piloncillo')) return 'piloncillo';
-      if (n.includes('rexal') || n.includes('hornear')) return 'rexal';
-      if (n.includes('vainilla')) return 'vainilla';
-      if (n.includes('conservador') || n.includes('sal')) return 'conservadores';
-      if (n.includes('bolsa')) return 'bolsa';
-      if (n.includes('caja')) return 'caja';
-      if (n.includes('etiqueta')) return 'etiqueta';
-      if (n.includes('gas')) return 'gas_horno';
-      return item.id || 'otro';
-    }
-
-    function loadLocalCache() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state = { ...state, ...parsed };
-          state.bodega = state.bodega.map(b => ({ ...b, key: mapBodegaKey(b) }));
-        }
-      } catch (e) {
-        console.error('Error leyendo caché local:', e);
-      }
-    }
-
-    function saveLocalCache() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Error guardando caché local:', e);
-      }
-    }
-
-    function renderSyncBadge() {
-      const area = document.getElementById('syncBadgeArea');
-      const icon = document.getElementById('syncIconSvg');
-      if (!area) return;
-
-      if (syncMeta.status === 'syncing') {
-        if (icon) icon.classList.add('spin-sync');
-        area.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-amberWarm">
-            <span class="w-2 h-2 rounded-full bg-amberWarm animate-ping"></span>
-            Sincronizando con Drive...
-          </span>
-        `;
-      } else if (syncMeta.status === 'live') {
-        if (icon) icon.classList.remove('spin-sync');
-        area.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-sage">
-            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
-            ● En vivo con Drive <span class="font-normal text-espresso-light">(${syncMeta.lastSyncText})</span>
-          </span>
-        `;
-      } else {
-        if (icon) icon.classList.remove('spin-sync');
-        area.innerHTML = `
-          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-crimson">
-            <span class="w-2 h-2 rounded-full bg-crimson"></span>
-            Sin conexión (guardado local)
-          </span>
-        `;
-      }
-    }
-
-    // LECTURA EN VIVO (doGet -> ?action=read)
-    async function pullFromDrive(showToast = false) {
-      if (syncMeta.pendingPush) return; // Evita pisar cambios locales que aún se están enviando
-      syncMeta.status = 'syncing';
-      renderSyncBadge();
-
-      try {
-        const url = `${getScriptUrl()}?action=read&_t=${Date.now()}`;
-        const response = await fetch(url, { method: 'GET', redirect: 'follow' });
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const data = await response.json();
-
-        if (data && data.ok) {
-          if (Array.isArray(data.rutas) && data.rutas.length > 0) {
-            state.rutas = data.rutas.map((r, idx) => ({
-              orden: r.orden || idx + 1,
-              dia: r.dia || 'Miércoles',
-              tienda: r.tienda || '',
-              condicion: r.condicion || 'Contado',
-              visitado: r.visitado || 'Pendiente',
-              c3: Number(r.c3) || 0,
-              c5: Number(r.c5) || 0,
-              c15: Number(r.c15) || 0,
-              e4: Number(r.e4) || 0,
-              e12: Number(r.e12) || 0,
-              cp2: Number(r.cp2) || 0,
-              cc2: Number(r.cc2) || 0
-            }));
-          }
-
-          if (Array.isArray(data.bodega) && data.bodega.length > 0) {
-            state.bodega = data.bodega.map((b, idx) => ({
-              id: b.id || `INS-${String(idx + 1).padStart(2, '0')}`,
-              key: mapBodegaKey(b),
-              nombre: b.nombre || '',
-              categoria: b.categoria || 'Materia Prima',
-              unidad: b.unidad || 'kg',
-              costo: Number(b.costo) || 0,
-              stock: Number(b.stock) || 0,
-              consumoSem: Number(b.consumoSem) || 0,
-              minimo: Number(b.minimo) || 0
-            }));
-          }
-
-          syncMeta.status = 'live';
-          syncMeta.lastSyncText = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-          saveLocalCache();
-          render();
-          if (showToast) notify('● Sincronizado en vivo con Google Drive');
-        } else {
-          throw new Error((data && data.error) || 'Respuesta inválida');
-        }
-      } catch (err) {
-        console.warn('Fallo lectura Drive, usando caché local:', err);
-        syncMeta.status = 'offline';
-        renderSyncBadge();
-        if (showToast) notify('Sin conexión a Drive — trabajando con caché local', 'warn');
-      }
-    }
-
-    // ESCRITURA EN VIVO CON DEBOUNCE 800ms (doPost con text/plain para evitar preflight CORS)
-    function schedulePushToDrive() {
-      saveLocalCache();
-      syncMeta.pendingPush = true;
-      syncMeta.status = 'syncing';
-      renderSyncBadge();
-
-      if (pushDebounceTimer) clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(() => {
-        pushToDriveNow();
-      }, 800);
-    }
-
-    async function pushToDriveNow() {
-      try {
-        const analytics = getAnalytics();
-        const bodegaPayload = state.bodega.map(b => ({
-          id: b.id,
-          nombre: b.nombre,
-          categoria: b.categoria,
-          unidad: b.unidad,
-          costo: b.costo,
-          stock: Number(b.stock.toFixed(3)),
-          consumoSem: Number((analytics.requiredByKey[b.key] || b.consumoSem || 0).toFixed(3)),
-          minimo: b.minimo
-        }));
-
-        const payload = {
-          rutas: state.rutas,
-          bodega: bodegaPayload
-        };
-
-        const response = await fetch(getScriptUrl(), {
-          method: 'POST',
-          redirect: 'follow',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const resJson = await response.json();
-
-        if (resJson && resJson.ok) {
-          syncMeta.pendingPush = false;
-          syncMeta.status = 'live';
-          syncMeta.lastSyncText = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
-          renderSyncBadge();
-        } else {
-          throw new Error('Error guardando en Sheet');
-        }
-      } catch (err) {
-        console.warn('No se pudo subir a Drive aún:', err);
-        syncMeta.pendingPush = false;
-        syncMeta.status = 'offline';
-        renderSyncBadge();
-      }
-    }
-
-    // Reintento automático si vuelve el internet
-    window.addEventListener('online', () => {
-      pushToDriveNow().then(() => pullFromDrive(false));
-    });
-
-    // Auto-refresco suave cada 30 segundos cuando no hay escrituras pendientes
-    setInterval(() => {
-      if (!syncMeta.pendingPush && document.visibilityState === 'visible') {
-        pullFromDrive(false);
-      }
-    }, 30000);
-
-    // =========================================================================
-    // 3. MOTOR DE CÁLCULO (RUTAS + EMBOLSADO HOY -> KILOS MASA E INVENTARIO)
-    // =========================================================================
-    function notify(msg, tone = 'ok') {
-      const area = document.getElementById('toastArea');
-      const div = document.createElement('div');
-      const bg = tone === 'ok' ? 'bg-espresso text-white' : tone === 'warn' ? 'bg-amberWarm text-white' : 'bg-crimson text-white';
-      div.className = `animate-toast ${bg} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 pointer-events-auto`;
-      div.innerHTML = `<span>${msg}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100">✕</button>`;
-      area.appendChild(div);
-      setTimeout(() => { if (div.parentElement) div.remove(); }, 3200);
-    }
-
-    function fmtMoney(n) {
-      return '$' + Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function fmtNum(n, dec = 1) {
-      return Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 0, maximumFractionDigits: dec });
-    }
-
-    function computeFromCounts(countsObj) {
-      const piecesByProduct = { corico: 0, empanada: 0, coyota_piloncillo: 0, coyota_cajeta: 0 };
-      let totalPackages = 0;
-      let totalBolsas = 0;
-      let totalCajas = 0;
-      let grossSales = 0;
-
-      PRESENTATIONS.forEach(p => {
-        const qty = Number(countsObj[p.id] || 0);
-        if (qty > 0) {
-          piecesByProduct[p.product] += qty * p.pieces;
-          totalPackages += qty;
-          grossSales += qty * p.price;
-          if (p.packType === 'bolsa') totalBolsas += qty;
-          if (p.packType === 'caja') totalCajas += qty;
-        }
-      });
-
-      const batchesByProduct = {};
-      Object.keys(RECIPES).forEach(k => {
-        batchesByProduct[k] = piecesByProduct[k] / RECIPES[k].yieldPieces;
-      });
-
-      const requiredByKey = {};
-      state.bodega.forEach(b => requiredByKey[b.key] = 0);
-
-      Object.keys(RECIPES).forEach(k => {
-        const rec = RECIPES[k];
-        const batches = batchesByProduct[k];
-        Object.entries(rec.ingredients).forEach(([ingKey, perKg]) => {
-          if (requiredByKey[ingKey] !== undefined) {
-            requiredByKey[ingKey] += batches * perKg;
-          }
-        });
-      });
-
-      const totalBatches = Object.values(batchesByProduct).reduce((a, b) => a + b, 0);
-      requiredByKey['conservadores'] = totalBatches;
-      requiredByKey['bolsa'] = totalBolsas;
-      requiredByKey['caja'] = totalCajas;
-      requiredByKey['etiqueta'] = totalPackages;
-      if (requiredByKey['gas_horno'] !== undefined) {
-        requiredByKey['gas_horno'] = totalBatches > 0 ? Math.max(5, totalBatches * 1.2) : 0;
-      }
-
-      const totalPieces = Object.values(piecesByProduct).reduce((a, b) => a + b, 0);
-
+    function normalizeRuta(r, idx) {
+      const sug = r.suggested || {};
       return {
-        piecesByProduct,
-        batchesByProduct,
-        requiredByKey,
-        totalPackages,
-        totalBolsas,
-        totalCajas,
-        totalPieces,
-        grossSales
+        id: r.id || ('store_' + idx + '_' + Math.random().toString(36).slice(2, 6)),
+        orden: Number(r.orden) || (idx + 1),
+        dia: String(r.dia || 'Miércoles').trim(),
+        tienda: String(r.tienda || '').trim(),
+        condicion: String(r.condicion || 'Contado').trim(),
+        visitado: String(r.visitado || 'Pendiente').trim() || 'Pendiente',
+        facturado: Boolean(r.facturado),
+        c3: Number(r.c3) || 0,
+        c5: Number(r.c5) || 0,
+        c15: Number(r.c15) || 0,
+        e4: Number(r.e4) || 0,
+        e12: Number(r.e12) || 0,
+        cp2: Number(r.cp2) || 0,
+        cc2: Number(r.cc2) || 0,
+        gf25: Number(r.gf25) || 0,
+        suggested: {
+          c3: Number(sug.c3) || 0,
+          c5: Number(sug.c5) || 0,
+          c15: Number(sug.c15) || 0,
+          e4: Number(sug.e4) || 0,
+          e12: Number(sug.e12) || 0,
+          cp2: Number(sug.cp2) || 0,
+          cc2: Number(sug.cc2) || 0,
+          gf25: Number(sug.gf25) || 0
+        }
       };
     }
 
-    function aggregateRutasCounts(rutasSubset) {
-      const counts = { c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 };
-      rutasSubset.forEach(r => {
-        PRESENTATIONS.forEach(p => {
-          counts[p.id] += Number(r[p.id] || 0);
-        });
-      });
-      return counts;
+    let pushTimer = null;
+    let state = {
+      activeTab: 'hoy',
+      syncStatus: 'offline',
+      syncError: '',
+      lastSync: '',
+      dayFilter: 'Todos',
+      statusFilter: 'Todos',
+      truckDay: 'Todos',
+      searchQuery: '',
+      reorderMode: false,
+      expandedStoreId: null,
+      packedStock: emptyCounts(),
+      bakeBatches: { coricos: 1, empanadas: 1, coyotas: 0, galletasFresa: 0 },
+      rutas: [],
+      inventory: JSON.parse(JSON.stringify(DEFAULT_INVENTORY))
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.packedStock) state.packedStock = { ...emptyCounts(), ...saved.packedStock };
+        if (saved.bakeBatches) state.bakeBatches = { ...state.bakeBatches, ...saved.bakeBatches };
+        if (Array.isArray(saved.rutas) && saved.rutas.length > 0) {
+          state.rutas = saved.rutas.map((r, i) => normalizeRuta(r, i));
+        }
+        if (Array.isArray(saved.inventory) && saved.inventory.length > 0) {
+          state.inventory = saved.inventory;
+        }
+        if (saved.lastSync) state.lastSync = saved.lastSync;
+      } catch (e) {
+        console.warn('No se pudo leer almacenamiento local:', e);
+      }
     }
 
-    function getAnalytics() {
-      const weekCounts = aggregateRutasCounts(state.rutas);
-      const weekDemand = computeFromCounts(weekCounts);
-      const todayBaggedDemand = computeFromCounts(state.baggedToday);
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          packedStock: state.packedStock,
+          bakeBatches: state.bakeBatches,
+          rutas: state.rutas,
+          inventory: state.inventory,
+          lastSync: state.lastSync
+        }));
+      } catch (e) {
+        console.warn('No se pudo guardar localmente:', e);
+      }
+    }
 
-      // Si aún no cargan pedidos por tienda, usar lo embolsado hoy como referencia de consumo
-      const activeDemand = weekDemand.totalPackages > 0 ? weekDemand : todayBaggedDemand;
+    // =========================================================================
+    // 3. SINCRONIZACIÓN EN VIVO CON GOOGLE DRIVE (FETCH + JSONP ANTI-CORS)
+    // =========================================================================
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__rosy_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));
+        }, 12000);
 
-      const visitedCount = state.rutas.filter(r => r.visitado === 'Visitado' || r.visitado === 'Pagado').length;
-      const totalStops = state.rutas.length;
-
-      const shoppingList = [];
-      let shoppingCost = 0;
-
-      const bodegaAnalyzed = state.bodega.map(item => {
-        const req = activeDemand.requiredByKey[item.key] || 0;
-        const remainingAfter = item.stock - req;
-        const weeksLeft = req > 0 ? item.stock / req : 99;
-
-        let level = 'ok'; // 'ok' | 'warn' | 'danger'
-        if (remainingAfter < 0 || item.stock <= 0) {
-          level = 'danger';
-        } else if (remainingAfter < item.minimo || item.stock <= item.minimo) {
-          level = 'warn';
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        let autonomyText = '';
-        if (item.key === 'maseca') {
-          autonomyText = `Alcanza para ${fmtNum(item.stock, 1)} kg de masa corico (${Math.round(item.stock * 112)} pzs)`;
-        } else if (item.key === 'harina_selecta') {
-          autonomyText = `Alcanza para ${fmtNum(item.stock, 1)} kg de masa trigo`;
-        } else if (item.key === 'manteca') {
-          autonomyText = `Alcanza para ${fmtNum(item.stock / 0.5, 1)} lotes corico • ${weeksLeft >= 12 ? '+12' : fmtNum(weeksLeft, 1)} sem`;
-        } else if (req > 0) {
-          autonomyText = `Alcanza para ${weeksLeft >= 12 ? '+12' : fmtNum(weeksLeft, 1)} semanas (${Math.round(weeksLeft * 7)} días)`;
-        } else {
-          autonomyText = `En bodega: ${fmtNum(item.stock, 1)} ${item.unidad}`;
+        window[cbName] = function(data) {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('El script de Google no respondió con JSONP (revisa permisos: Cualquier persona)'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = url + sep + 'callback=' + cbName + '&t=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+
+    function extractRutasArray(data) {
+      if (!data) return [];
+      const rawList = Array.isArray(data)
+        ? data
+        : (data.rutas || data.Rutas || data.stores || data.tiendas || data.data || []);
+      if (!Array.isArray(rawList)) return [];
+
+      return rawList
+        .map((r, idx) => {
+          if (Array.isArray(r)) {
+            return {
+              orden: Number(r[0]) || (idx + 1),
+              dia: r[1] || 'Miércoles',
+              tienda: r[2] || '',
+              condicion: r[3] || 'Contado',
+              visitado: r[4] || 'Pendiente',
+              c3: r[5], c5: r[6], c15: r[7], e4: r[8], e12: r[9], cp2: r[10], cc2: r[11], gf25: r[14]
+            };
+          }
+          return {
+            orden: r.orden ?? r.Orden ?? (idx + 1),
+            dia: r.dia ?? r.Dia ?? r['Día Ruta'] ?? r['Dia Ruta'] ?? 'Miércoles',
+            tienda: r.tienda ?? r.Tienda ?? r['Tienda / Cliente'] ?? r.cliente ?? r.nombre ?? '',
+            condicion: r.condicion ?? r.Condicion ?? r['Condición'] ?? 'Contado',
+            visitado: r.visitado ?? r.Visitado ?? r.estatus ?? 'Pendiente',
+            c3: r.c3 ?? r['Coricos B3'] ?? 0,
+            c5: r.c5 ?? r['Coricos B5'] ?? 0,
+            c15: r.c15 ?? r['Coricos C15'] ?? 0,
+            e4: r.e4 ?? r['Empanadas B4'] ?? 0,
+            e12: r.e12 ?? r['Empanadas C12'] ?? 0,
+            cp2: r.cp2 ?? r['Coyota Pil B2'] ?? 0,
+            cc2: r.cc2 ?? r['Coyota Caj B2'] ?? 0,
+            gf25: r.gf25 ?? r['Galletas Fresa 25'] ?? 0
+          };
+        })
+        .filter(r => {
+          const name = String(r.tienda || '').trim();
+          return name !== '' && !name.toUpperCase().includes('TOTAL') && !name.toLowerCase().includes('tienda / cliente');
+        });
+    }
+
+    async function pullFromDrive(manual = false) {
+      state.syncStatus = 'syncing';
+      state.syncError = '';
+      renderSyncBadge();
+      const icon = document.getElementById('syncIconSvg');
+      if (icon) icon.classList.add('spin-sync');
+
+      let data = null;
+      try {
+        // Intento 1: Fetch estándar con seguimiento de redirección
+        const res = await fetch(SCRIPT_URL + '?t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        data = JSON.parse(text);
+      } catch (fetchErr) {
+        // Intento 2: Túnel JSONP (evita bloqueos CORS de Google Apps Script en móviles/GitHub)
+        try {
+          data = await fetchViaJsonp(SCRIPT_URL);
+        } catch (jsonpErr) {
+          state.syncStatus = 'offline';
+          state.syncError = 'Google bloqueó la lectura o falta actualizar el Script con soporte JSONP.';
+          renderAll();
+          if (manual) showToast('No se pudo leer Sheets: revisa el botón "Script Sheets"', 'error');
+          if (icon) icon.classList.remove('spin-sync');
+          return;
+        }
+      }
+
+      try {
+        const parsedRutas = extractRutasArray(data);
+        if (parsedRutas.length > 0) {
+          state.rutas = parsedRutas.map((r, idx) => normalizeRuta(r, idx));
         }
 
-        const buyQty = Math.max(0, Number(((req + item.minimo) - item.stock).toFixed(2)));
-        if (buyQty > 0) {
-          const est = buyQty * item.costo;
-          shoppingCost += est;
-          shoppingList.push({
-            nombre: item.nombre,
-            unidad: item.unidad,
-            buyQty,
-            estCost: est,
-            urgent: level === 'danger'
+        const rawBodega = data && (data.bodega || data.Bodega || data.inventory);
+        if (Array.isArray(rawBodega) && rawBodega.length > 0) {
+          state.inventory = rawBodega.map((item, idx) => {
+            const def = DEFAULT_INVENTORY[idx] || {};
+            return {
+              id: item.id || def.id || ('INS-' + (idx + 1)),
+              name: item.name || item.insumo || def.name || 'Insumo',
+              category: item.category || item.categoria || def.category || 'General',
+              unit: item.unit || item.unidad || def.unit || 'pieza',
+              cost: Number(item.cost ?? item.costo) || def.cost || 0,
+              stock: Number(item.stock) >= 0 ? Number(item.stock) : 0,
+              weeklyEst: Number(item.weeklyEst) || def.weeklyEst || 1,
+              minStock: Number(item.minStock) || def.minStock || 1
+            };
           });
         }
 
-        return {
-          ...item,
-          required: req,
-          remainingAfter,
-          weeksLeft,
-          level,
-          autonomyText,
-          buyQty
-        };
-      });
+        state.syncStatus = 'live';
+        state.syncError = '';
+        state.lastSync = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        saveLocal();
+        renderAll();
+        if (manual) showToast('Sincronizado: ' + state.rutas.length + ' tiendas cargadas', 'success');
+      } catch (parseErr) {
+        state.syncStatus = 'offline';
+        state.syncError = 'Respuesta inválida de Google Sheets.';
+        renderAll();
+        if (manual) showToast('Error leyendo datos de Sheets', 'error');
+      } finally {
+        if (icon) icon.classList.remove('spin-sync');
+      }
+    }
 
-      return {
-        weekDemand,
-        todayBaggedDemand,
-        requiredByKey: activeDemand.requiredByKey,
-        visitedCount,
-        totalStops,
-        bodegaAnalyzed,
-        shoppingList,
-        shoppingCost
-      };
+    function schedulePushToDrive() {
+      saveLocal();
+      if (pushTimer) clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => {
+        pushToDrive();
+      }, 900);
+    }
+
+    async function pushToDrive() {
+      state.syncStatus = 'syncing';
+      renderSyncBadge();
+      try {
+        const payload = {
+          rutas: state.rutas.map((r, i) => ({
+            orden: i + 1,
+            dia: r.dia,
+            tienda: r.tienda,
+            condicion: r.condicion,
+            visitado: r.visitado,
+            c3: r.c3,
+            c5: r.c5,
+            c15: r.c15,
+            e4: r.e4,
+            e12: r.e12,
+            cp2: r.cp2,
+            cc2: r.cc2,
+            gf25: r.gf25
+          })),
+          bodega: state.inventory.map(item => ({
+            id: item.id,
+            name: item.name,
+            category: item.category,
+            unit: item.unit,
+            cost: item.cost,
+            stock: Number(item.stock.toFixed(2)),
+            weeklyEst: item.weeklyEst,
+            minStock: item.minStock
+          }))
+        };
+
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        state.syncStatus = 'live';
+        state.lastSync = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        saveLocal();
+        renderSyncBadge();
+      } catch (err) {
+        state.syncStatus = 'offline';
+        renderSyncBadge();
+      }
     }
 
     // =========================================================================
-    // 4. NAVEGACIÓN DE 4 PESTAÑAS
+    // 4. CÁLCULOS OPERATIVOS (STOCK ARMADO, DESCUENTOS Y MÉTRICAS)
     // =========================================================================
-    const TABS = [
-      { id: 'hoy', label: 'Hoy', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-      { id: 'rutas', label: 'Rutas', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
-      { id: 'hornear', label: 'Hornear', icon: 'M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z' },
-      { id: 'bodega', label: 'Bodega', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' }
-    ];
+    function isDeliveredStatus(status) {
+      const s = String(status || '').toLowerCase();
+      return s === 'visitado' || s === 'pagado';
+    }
 
-    function switchTab(id) {
-      state.activeTab = id;
-      saveLocalCache();
-      render();
+    function getDeliveredTotals() {
+      const totals = emptyCounts();
+      state.rutas.forEach(r => {
+        if (isDeliveredStatus(r.visitado)) {
+          PRESENTATIONS.forEach(p => {
+            totals[p.key] += (Number(r[p.key]) || 0);
+          });
+        }
+      });
+      return totals;
+    }
+
+    function getAvailablePacked() {
+      const delivered = getDeliveredTotals();
+      const avail = emptyCounts();
+      PRESENTATIONS.forEach(p => {
+        avail[p.key] = (Number(state.packedStock[p.key]) || 0) - delivered[p.key];
+      });
+      return avail;
+    }
+
+    function getStoreMetrics(r) {
+      let packs = 0;
+      let pieces = 0;
+      let total = 0;
+      PRESENTATIONS.forEach(p => {
+        const qty = Number(r[p.key]) || 0;
+        packs += qty;
+        pieces += qty * p.pieces;
+        total += qty * p.price;
+      });
+      return { packs, pieces, total };
+    }
+
+    function getUniqueDays() {
+      const days = [];
+      state.rutas.forEach(r => {
+        const d = String(r.dia || '').trim();
+        if (d && !days.includes(d)) days.push(d);
+      });
+      return days;
+    }
+
+    function formatMoney(val) {
+      return '$' + Number(val || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE UI (3 PESTAÑAS LIMPIAS)
+    // =========================================================================
+    function renderSyncBadge() {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      if (state.syncStatus === 'syncing') {
+        el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amberWarm-soft text-amberWarm border border-amberWarm-border"><span class="w-1.5 h-1.5 rounded-full bg-amberWarm animate-pulse"></span>Guardando...</span>`;
+      } else if (state.syncStatus === 'live') {
+        el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sage-soft text-sage border border-sage-border"><span class="w-1.5 h-1.5 rounded-full bg-sage"></span>En vivo ${state.lastSync ? '• ' + state.lastSync : ''}</span>`;
+      } else {
+        el.innerHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-stone-100 text-espresso-muted border border-borderWarm"><span class="w-1.5 h-1.5 rounded-full bg-stone-400"></span>Local</span>`;
+      }
+    }
+
+    function updateNavStyles() {
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'nav-pill px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-espresso shadow-2xs transition'
+          : 'nav-pill px-4 py-1.5 rounded-lg text-xs font-semibold text-espresso-muted hover:text-espresso transition';
+      });
+      document.querySelectorAll('.mobile-nav-pill').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = active
+          ? 'mobile-nav-pill flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold bg-terracotta-soft text-terracotta transition'
+          : 'mobile-nav-pill flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-espresso-muted transition';
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderNav(alertCount) {
-      const desktop = document.getElementById('desktopNav');
-      const mobile = document.getElementById('mobileNav');
-
-      desktop.innerHTML = TABS.map(t => {
-        const active = state.activeTab === t.id;
-        const badge = t.id === 'bodega' && alertCount > 0
-          ? `<span class="ml-1 px-1.5 py-0.5 text-[10px] font-extrabold rounded-full ${active ? 'bg-white text-terracotta' : 'bg-crimson text-white'}">${alertCount}</span>`
-          : '';
-        return `
-          <button onclick="switchTab('${t.id}')" class="flex items-center gap-2 px-5 py-2.5 rounded-2xl text-sm font-bold transition ${active ? 'bg-terracotta text-white shadow-xs' : 'text-espresso-light hover:bg-sand hover:text-espresso'}">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}"/></svg>
-            <span>${t.label}</span>
-            ${badge}
-          </button>
-        `;
-      }).join('');
-
-      mobile.innerHTML = TABS.map(t => {
-        const active = state.activeTab === t.id;
-        const dot = t.id === 'bodega' && alertCount > 0
-          ? `<span class="absolute top-1.5 right-6 w-2 h-2 rounded-full bg-crimson"></span>`
-          : '';
-        return `
-          <button onclick="switchTab('${t.id}')" class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition ${active ? 'bg-terracotta-light text-terracotta font-extrabold' : 'text-espresso-light font-semibold'}">
-            ${dot}
-            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="${active ? '2.4' : '2'}" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${t.icon}"/></svg>
-            <span class="text-[11px] leading-none">${t.label}</span>
-          </button>
-        `;
-      }).join('');
+    function renderAll() {
+      renderSyncBadge();
+      updateNavStyles();
+      const container = document.getElementById('appContainer');
+      if (!container) return;
+      if (state.activeTab === 'hoy') container.innerHTML = renderHoyTab();
+      else if (state.activeTab === 'rutas') container.innerHTML = renderRutasTab();
+      else if (state.activeTab === 'bodega') container.innerHTML = renderBodegaTab();
     }
 
-    // =========================================================================
-    // PESTAÑA 1: HOY (RESUMEN + REGISTRO RÁPIDO DE EMBOLSADO HOY)
-    // =========================================================================
-    function renderHoy(analytics) {
-      const alerts = analytics.bodegaAnalyzed.filter(b => b.level !== 'ok');
-      const bag = analytics.todayBaggedDemand;
-      const wk = analytics.weekDemand;
+    // -------------------------------------------------------------------------
+    // PESTAÑA 1: HOY (3 BLOQUES CLAROS: KPIs, STOCK ARMADO Y CARGA CAMIONETA)
+    // -------------------------------------------------------------------------
+    function renderHoyTab() {
+      const delivered = getDeliveredTotals();
+      const avail = getAvailablePacked();
 
-      // Verificar si la bodega cubre lo embolsado hoy
-      const masecaStock = state.bodega.find(b => b.key === 'maseca')?.stock || 0;
-      const harinaStock = state.bodega.find(b => b.key === 'harina_selecta')?.stock || 0;
-      const mantecaStock = state.bodega.find(b => b.key === 'manteca')?.stock || 0;
+      let totalAvailPacks = 0;
+      PRESENTATIONS.forEach(p => { totalAvailPacks += Math.max(0, avail[p.key]); });
 
-      const reqMaseca = bag.requiredByKey['maseca'] || 0;
-      const reqHarina = bag.requiredByKey['harina_selecta'] || 0;
-      const reqManteca = bag.requiredByKey['manteca'] || 0;
+      const pendingStores = state.rutas.filter(r => r.visitado === 'Pendiente').length;
+      const totalStores = state.rutas.length;
 
-      const coversToday = masecaStock >= reqMaseca && harinaStock >= reqHarina && mantecaStock >= reqManteca;
-
-      return `
-        <div class="space-y-5">
-          <!-- KPIs SEMANALES EN 4 TARJETAS -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="bg-white p-4 rounded-3xl border border-warmBorder shadow-2xs">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-light">Piezas Semana</p>
-              <p class="font-display font-extrabold text-2xl sm:text-3xl text-terracotta mt-1">${fmtNum(wk.totalPieces, 0)}</p>
-              <p class="text-xs text-espresso-light mt-1">${fmtNum(wk.totalPackages, 0)} paquetes en ruta</p>
-            </div>
-
-            <div class="bg-white p-4 rounded-3xl border border-warmBorder shadow-2xs">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-light">Venta Estimada</p>
-              <p class="font-display font-extrabold text-2xl sm:text-3xl text-sage mt-1">${fmtMoney(wk.grossSales)}</p>
-              <p class="text-xs text-espresso-light mt-1">Rutas Miércoles y Viernes</p>
-            </div>
-
-            <div class="bg-white p-4 rounded-3xl border border-warmBorder shadow-2xs">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-light">Tiendas Visitadas</p>
-              <p class="font-display font-extrabold text-2xl sm:text-3xl text-espresso mt-1">${analytics.visitedCount} <span class="text-base font-bold text-espresso-light">/ ${analytics.totalStops}</span></p>
-              <button onclick="switchTab('rutas')" class="text-xs font-bold text-terracotta mt-1 hover:underline">Abrir checklist →</button>
-            </div>
-
-            <div class="bg-white p-4 rounded-3xl border ${alerts.length > 0 ? 'border-amber-300' : 'border-warmBorder'} shadow-2xs">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-light">Alertas Bodega</p>
-              <p class="font-display font-extrabold text-2xl sm:text-3xl ${alerts.length > 0 ? 'text-amberWarm' : 'text-sage'} mt-1">${alerts.length}</p>
-              <button onclick="switchTab('bodega')" class="text-xs font-bold text-terracotta mt-1 hover:underline">${alerts.length > 0 ? 'Ver qué falta →' : 'Todo cubierto ✓'}</button>
-            </div>
-          </div>
-
-          <!-- REGISTRO RÁPIDO DE EMBOLSADO HOY -->
-          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-warmBorder shadow-2xs space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Conteo en Mesa de Empaque</span>
-                <h2 class="font-display font-extrabold text-lg sm:text-xl text-espresso">📦 Registro Rápido de Embolsado Hoy</h2>
-                <p class="text-xs text-espresso-light">Anota las bolsas que terminaron de armar hoy para calcular al instante los kilos de masa y verificar bodega.</p>
-              </div>
-              <button onclick="resetBaggedToday()" class="self-start sm:self-center px-3.5 py-2 rounded-2xl bg-sand hover:bg-amber-100/80 text-espresso text-xs font-bold border border-warmBorder transition active:scale-95">
-                Limpiar conteo
-              </button>
-            </div>
-
-            <!-- Botones táctiles +/- por presentación -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-              ${PRESENTATIONS.map(p => {
-                const qty = Number(state.baggedToday[p.id] || 0);
-                return `
-                  <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border ${qty > 0 ? 'bg-terracotta-light/80 border-terracotta/40' : 'bg-cream border-warmBorder'}">
-                    <div>
-                      <p class="text-xs font-extrabold text-espresso">${p.short}</p>
-                      <p class="text-[11px] text-espresso-light">${p.pieces} pzs • $${p.price.toFixed(2)}</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                      <button onclick="adjustBaggedToday('${p.id}', -1)" class="w-9 h-9 rounded-xl bg-white border border-warmBorder text-espresso font-extrabold text-lg flex items-center justify-center shadow-2xs active:scale-90">−</button>
-                      <span class="w-8 text-center font-display font-extrabold text-base ${qty > 0 ? 'text-terracotta' : 'text-espresso-light'}">${qty}</span>
-                      <button onclick="adjustBaggedToday('${p.id}', 1)" class="w-9 h-9 rounded-xl bg-terracotta text-white font-extrabold text-lg flex items-center justify-center shadow-2xs active:scale-90">+</button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Resultado instantáneo en kilos y validación de Bodega -->
-            <div class="p-4 rounded-2xl bg-cream border border-warmBorder flex flex-col md:flex-row md:items-center justify-between gap-3">
-              <div class="space-y-1">
-                <p class="text-xs font-bold text-espresso">
-                  Total embolsado hoy: <span class="text-terracotta font-extrabold">${bag.totalPackages} paquetes</span> (${bag.totalPieces} piezas • ${fmtMoney(bag.grossSales)})
-                </p>
-                <div class="flex flex-wrap gap-2 text-xs text-espresso-light">
-                  <span class="px-2.5 py-1 rounded-xl bg-white border border-warmBorder">🌽 Maseca: <strong>${fmtNum(reqMaseca, 2)} kg</strong></span>
-                  <span class="px-2.5 py-1 rounded-xl bg-white border border-warmBorder">🌾 Harina Selecta: <strong>${fmtNum(reqHarina, 2)} kg</strong></span>
-                  <span class="px-2.5 py-1 rounded-xl bg-white border border-warmBorder">🧈 Manteca Primor: <strong>${fmtNum(reqManteca, 2)} kg</strong></span>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <span class="px-3 py-1.5 rounded-2xl text-xs font-extrabold ${coversToday ? 'bg-sage-light text-sage border border-green-200' : 'bg-crimson-light text-crimson border border-red-200'}">
-                  ${coversToday ? '✓ Bodega cubre este lote' : '⚠️ Falta material en Bodega'}
-                </span>
-                ${bag.totalPackages > 0 ? `
-                  <button onclick="deductBaggedFromBodega()" class="px-4 py-2 rounded-2xl bg-espresso hover:bg-espresso-light text-white text-xs font-bold shadow-2xs transition active:scale-95">
-                    Descontar de Bodega
-                  </button>
-                ` : ''}
-              </div>
-            </div>
-          </div>
-
-          <!-- BANNER DE INSUMOS BAJOS / COMPRAR YA -->
-          ${alerts.length > 0 ? `
-            <div class="bg-white p-4 sm:p-5 rounded-3xl border border-amber-300 shadow-2xs space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="font-display font-extrabold text-base text-espresso">🚨 Insumos por surtir en Bodega</h3>
-                <button onclick="switchTab('bodega')" class="text-xs font-bold text-terracotta hover:underline">Ver Bodega →</button>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                ${alerts.map(a => `
-                  <div class="p-3 rounded-2xl border ${a.level === 'danger' ? 'bg-crimson-light/70 border-red-200' : 'bg-amberWarm-light/70 border-amber-200'} flex items-center justify-between gap-2">
-                    <div>
-                      <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${a.level === 'danger' ? 'bg-crimson text-white' : 'bg-amberWarm text-white'}">
-                        ${a.level === 'danger' ? 'COMPRAR YA' : 'POR AGOTARSE'}
-                      </span>
-                      <p class="font-bold text-sm text-espresso mt-1">${a.nombre}</p>
-                      <p class="text-[11px] text-espresso-light">Hay ${fmtNum(a.stock, 1)} ${a.unidad}</p>
-                    </div>
-                    <div class="text-right shrink-0">
-                      <span class="text-xs font-extrabold text-terracotta block">+${fmtNum(a.buyQty, 1)} ${a.unidad}</span>
-                      <span class="text-[10px] text-espresso-light">sugerido</span>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // PESTAÑA 2: RUTAS (CHECKLIST ESTILO GOOGLE KEEP - MIÉRCOLES Y VIERNES)
-    // =========================================================================
-    function renderRutas() {
-      const q = state.searchQuery.trim().toLowerCase();
-      const countMiercoles = state.rutas.filter(r => r.dia === 'Miércoles').length;
-      const countViernes = state.rutas.filter(r => r.dia === 'Viernes').length;
-      const countPendientes = state.rutas.filter(r => r.visitado === 'Pendiente').length;
-
-      const filtered = state.rutas.map((r, idx) => ({ ...r, _idx: idx })).filter(r => {
-        const matchTab =
-          state.routeFilter === 'Todas' ||
-          (state.routeFilter === 'Pendientes' && r.visitado === 'Pendiente') ||
-          r.dia === state.routeFilter;
-        const matchQuery = !q || r.tienda.toLowerCase().includes(q) || r.condicion.toLowerCase().includes(q);
-        return matchTab && matchQuery;
+      let porFacturarTotal = 0;
+      let porFacturarCount = 0;
+      state.rutas.forEach(r => {
+        const isFact = r.condicion.toLowerCase().includes('fact');
+        if (isFact && isDeliveredStatus(r.visitado) && !r.facturado) {
+          porFacturarTotal += getStoreMetrics(r).total;
+          porFacturarCount++;
+        }
       });
 
-      const filters = [
-        { id: 'Todas', label: `Todas (${state.rutas.length})` },
-        { id: 'Miércoles', label: `Miércoles (${countMiercoles})` },
-        { id: 'Viernes', label: `Viernes (${countViernes})` },
-        { id: 'Pendientes', label: `Pendientes (${countPendientes})` }
-      ];
+      const days = getUniqueDays();
+      const truckStores = state.rutas.filter(r => {
+        const matchDay = state.truckDay === 'Todos' || r.dia === state.truckDay;
+        return matchDay && r.visitado === 'Pendiente';
+      });
+      const truckTotals = emptyCounts();
+      let truckSales = 0;
+      truckStores.forEach(r => {
+        PRESENTATIONS.forEach(p => {
+          const q = Number(r[p.key]) || 0;
+          truckTotals[p.key] += q;
+          truckSales += q * p.price;
+        });
+      });
 
       return `
-        <div class="space-y-4">
-          <!-- Cabecera de Rutas Keep -->
-          <div class="bg-white p-4 rounded-3xl border border-warmBorder shadow-2xs space-y-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 class="font-display font-extrabold text-xl text-espresso">Checklist de Rutas (Keep)</h2>
-                <p class="text-xs text-espresso-light">Toca la casilla para marcar como visitada. Toca la tienda para anotar bolsas entregadas.</p>
-              </div>
-              <button onclick="resetWeekChecklist()" class="self-start sm:self-center px-3.5 py-2 rounded-2xl bg-sand hover:bg-amber-100/80 text-espresso text-xs font-bold border border-warmBorder transition active:scale-95">
-                ↻ Reiniciar semana
-              </button>
-            </div>
-
-            <!-- Filtros Pills -->
-            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              ${filters.map(f => {
-                const active = state.routeFilter === f.id;
-                return `
-                  <button onclick="state.routeFilter = '${f.id}'; render();" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${active ? 'bg-terracotta text-white border-terracotta shadow-2xs' : 'bg-cream text-espresso-light border-warmBorder hover:bg-sand'}">
-                    ${f.label}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Buscador rápido -->
-            <div class="relative">
-              <input
-                type="text"
-                placeholder="Buscar tienda (ej. Súper 1, Rehilete, Toyes, DM...)"
-                value="${state.searchQuery}"
-                oninput="state.searchQuery = this.value; render();"
-                class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-espresso-light/60 focus:outline-none focus:border-terracotta"
-              />
-              <svg class="w-4 h-4 text-espresso-light absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-              </svg>
-            </div>
+        <!-- BLOQUE 1: 3 INDICADORES CLAVE -->
+        <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div class="card-editorial p-3.5 sm:p-4">
+            <p class="text-[11px] font-semibold text-espresso-muted uppercase tracking-wide">Disponibles Hoy</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-espresso mt-1 tabular-nums">${totalAvailPacks}</p>
+            <p class="text-[11px] text-espresso-muted mt-0.5">paquetes libres en taller</p>
           </div>
 
-          <!-- Lista compacta tipo Google Keep -->
-          <div class="space-y-2.5">
-            ${filtered.map(r => {
-              const idx = r._idx;
-              const isChecked = r.visitado === 'Visitado' || r.visitado === 'Pagado';
-              const isExpanded = !!state.expandedCards[idx];
+          <div class="card-editorial p-3.5 sm:p-4">
+            <p class="text-[11px] font-semibold text-espresso-muted uppercase tracking-wide">Ruta Pendiente</p>
+            <p class="text-2xl sm:text-3xl font-extrabold text-terracotta mt-1 tabular-nums">${pendingStores}<span class="text-sm font-semibold text-espresso-faint">/${totalStores}</span></p>
+            <p class="text-[11px] text-espresso-muted mt-0.5">tiendas por visitar</p>
+          </div>
 
-              let totalPkgs = 0;
-              let totalMoney = 0;
-              PRESENTATIONS.forEach(p => {
-                const q = Number(r[p.id] || 0);
-                totalPkgs += q;
-                totalMoney += q * p.price;
-              });
+          <div onclick="state.statusFilter='Por Facturar'; switchTab('rutas')" class="card-editorial p-3.5 sm:p-4 cursor-pointer hover:border-amberWarm transition">
+            <p class="text-[11px] font-semibold text-espresso-muted uppercase tracking-wide">Por Facturar</p>
+            <p class="text-xl sm:text-3xl font-extrabold text-amberWarm mt-1 tabular-nums">${formatMoney(porFacturarTotal)}</p>
+            <p class="text-[11px] text-espresso-muted mt-0.5">${porFacturarCount} entrega(s) pendientes</p>
+          </div>
+        </section>
 
-              const condBadge = r.condicion === 'Factura'
-                ? 'bg-amberWarm-light text-amberWarm border-amber-200'
-                : r.condicion === 'Cobro'
-                  ? 'bg-purple-100 text-purple-800 border-purple-200'
-                  : 'bg-sand text-espresso-light border-warmBorder';
+        <!-- BLOQUE 2: INVENTARIO DE PRODUCTO ARMADO (TALLER) -->
+        <section class="card-editorial overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-borderWarm flex items-center justify-between gap-2 bg-[#FCFBF9]">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-espresso">Inventario de Producto Armado (Taller)</h2>
+              <p class="text-xs text-espresso-muted">Yoz ajusta lo embolsado; cada entrega marcada en Rutas se descuenta sola.</p>
+            </div>
+            <button onclick="resetPackedCounters()" class="text-xs font-semibold text-espresso-muted hover:text-espresso px-2.5 py-1.5 rounded-lg border border-borderWarm bg-white transition">Reiniciar</button>
+          </div>
 
+          <div class="divide-y divide-borderWarm">
+            ${PRESENTATIONS.map(p => {
+              const armados = Number(state.packedStock[p.key]) || 0;
+              const entregados = delivered[p.key] || 0;
+              const libre = avail[p.key];
+              const isNegative = libre < 0;
               return `
-                <div class="bg-white rounded-2xl border ${isChecked ? 'border-green-300 bg-sage-light/25' : 'border-warmBorder'} shadow-2xs overflow-hidden transition">
-                  <!-- Fila principal compacta -->
-                  <div class="p-3 sm:p-3.5 flex items-center gap-3">
-                    <!-- Checkbox grande estilo Google Keep -->
-                    <button onclick="cycleStopStatus(${idx})" class="w-8 h-8 rounded-xl border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${isChecked ? 'bg-sage border-sage text-white' : r.visitado === 'No estaba' ? 'bg-amberWarm border-amberWarm text-white' : 'bg-cream border-stone-300 hover:border-terracotta'}" title="Tocar para cambiar estado">
-                      ${isChecked ? `
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                      ` : r.visitado === 'No estaba' ? `
-                        <span class="font-extrabold text-xs">!</span>
-                      ` : ''}
-                    </button>
-
-                    <!-- Nombre de tienda y etiquetas -->
-                    <div onclick="toggleExpandRouteCard(${idx})" class="flex-1 min-w-0 cursor-pointer select-none">
-                      <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-lg ${r.dia === 'Miércoles' ? 'bg-terracotta-light text-terracotta' : 'bg-espresso text-white'}">${r.dia}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg border ${condBadge}">${r.condicion}</span>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg ${isChecked ? 'bg-sage-light text-sage' : r.visitado === 'No estaba' ? 'bg-amberWarm-light text-amberWarm' : 'bg-cream text-espresso-light'}">${r.visitado}</span>
-                      </div>
-                      <p class="font-display font-bold text-sm sm:text-base mt-1 truncate ${isChecked ? 'line-through text-espresso-light' : 'text-espresso'}">
-                        ${r.tienda}
-                      </p>
+                <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FCFBF9] transition">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full ${p.color} shrink-0"></span>
+                      <span class="font-bold text-sm text-espresso truncate">${p.label}</span>
+                      <span class="text-[11px] text-espresso-faint hidden sm:inline">• ${p.pieces} pz • ${formatMoney(p.price)}</span>
                     </div>
-
-                    <!-- Resumen de paquetes y flecha desplegable -->
-                    <button onclick="toggleExpandRouteCard(${idx})" class="flex items-center gap-2 shrink-0 text-right pl-2 py-1">
-                      <div>
-                        <span class="font-display font-extrabold text-sm ${totalPkgs > 0 ? 'text-sage' : 'text-espresso-light'} block">${totalPkgs > 0 ? fmtMoney(totalMoney) : '0 paq.'}</span>
-                        <span class="text-[10px] text-espresso-light">${totalPkgs > 0 ? totalPkgs + ' paq.' : 'Anotar'}</span>
-                      </div>
-                      <svg class="w-4 h-4 text-espresso-light transform transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                      </svg>
-                    </button>
+                    <div class="flex items-center gap-3 mt-1 text-xs">
+                      <span class="text-espresso-muted">Entregado: <strong class="text-espresso">${entregados}</strong></span>
+                      <span class="${isNegative ? 'text-crimsonWarm font-bold' : 'text-sage font-bold'}">
+                        ${isNegative ? 'Faltan ' + Math.abs(libre) + ' paq' : 'Quedan ' + libre + ' libres'}
+                      </span>
+                    </div>
                   </div>
 
-                  <!-- Panel colapsable para capturar bolsas entregadas y estado -->
-                  ${isExpanded ? `
-                    <div class="px-3.5 pb-3.5 pt-2.5 border-t border-warmBorder bg-cream/60 space-y-3">
-                      <!-- Selector rápido de estado -->
-                      <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] font-bold text-espresso-light mr-1">Estado:</span>
-                        ${['Pendiente', 'Visitado', 'Pagado', 'No estaba'].map(st => `
-                          <button onclick="setStopStatus(${idx}, '${st}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${r.visitado === st ? 'bg-espresso text-white border-espresso' : 'bg-white text-espresso-light border-warmBorder'}">
-                            ${st}
-                          </button>
-                        `).join('')}
-                      </div>
-
-                      <!-- Contadores +/- por presentación -->
-                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                        ${PRESENTATIONS.map(p => {
-                          const q = Number(r[p.id] || 0);
-                          return `
-                            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${q > 0 ? 'bg-terracotta-light/80 border-terracotta/40' : 'bg-white border-warmBorder'}">
-                              <div>
-                                <p class="text-xs font-bold text-espresso">${p.short}</p>
-                                <p class="text-[10px] text-espresso-light">$${p.price.toFixed(2)} • ${p.pieces} pzs</p>
-                              </div>
-                              <div class="flex items-center gap-1.5">
-                                <button onclick="adjustRouteQty(${idx}, '${p.id}', -1)" class="w-8 h-8 rounded-lg bg-cream border border-warmBorder text-espresso font-extrabold text-base flex items-center justify-center active:scale-90">−</button>
-                                <span class="w-6 text-center font-display font-extrabold text-sm ${q > 0 ? 'text-terracotta' : 'text-espresso-light'}">${q}</span>
-                                <button onclick="adjustRouteQty(${idx}, '${p.id}', 1)" class="w-8 h-8 rounded-lg bg-terracotta text-white font-extrabold text-base flex items-center justify-center active:scale-90">+</button>
-                              </div>
-                            </div>
-                          `;
-                        }).join('')}
-                      </div>
-                    </div>
-                  ` : ''}
+                  <!-- Stepper de Armados en Taller -->
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="adjustPacked('${p.key}', -1)" class="w-9 h-9 rounded-xl border border-borderWarm bg-white hover:bg-stone-100 font-bold text-base text-espresso flex items-center justify-center active:scale-95">−</button>
+                    <input type="number" min="0" value="${armados}" onchange="setPacked('${p.key}', this.value)" class="w-14 h-9 text-center font-extrabold text-sm rounded-xl border border-borderWarm bg-[#FAF8F5] text-espresso focus:outline-none focus:border-terracotta" />
+                    <button onclick="adjustPacked('${p.key}', 1)" class="w-9 h-9 rounded-xl bg-espresso hover:bg-stone-800 text-white font-bold text-base flex items-center justify-center active:scale-95">+</button>
+                    <button onclick="adjustPacked('${p.key}', 10)" class="hidden sm:flex px-2.5 h-9 rounded-xl bg-terracotta-soft text-terracotta border border-terracotta-border font-bold text-xs items-center justify-center hover:bg-terracotta hover:text-white transition">+10</button>
+                  </div>
                 </div>
               `;
             }).join('')}
           </div>
-        </div>
-      `;
-    }
+        </section>
 
-    // =========================================================================
-    // PESTAÑA 3: HORNEAR (HOJA DE HORNEADO / BAKE SHEET)
-    // =========================================================================
-    function renderHornear() {
-      const filters = ['Toda la Semana', 'Miércoles', 'Viernes'];
-      const subset = state.rutas.filter(r => state.bakeFilter === 'Toda la Semana' || r.dia === state.bakeFilter);
-      const routeCounts = aggregateRutasCounts(subset);
-      const demand = computeFromCounts(routeCounts);
-
-      // Si las rutas aún están en 0, permitir calcular con lo embolsado hoy
-      const effectiveDemand = demand.totalPackages > 0 ? demand : computeFromCounts(state.baggedToday);
-      const usingBaggedFallback = demand.totalPackages === 0 && effectiveDemand.totalPackages > 0;
-
-      return `
-        <div class="space-y-5">
-          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-warmBorder shadow-2xs space-y-3">
+        <!-- BLOQUE 3: CARGA PARA CAMIONETA (POR DÍA DE SALIDA) -->
+        <section class="card-editorial p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-borderWarm">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-terracotta">Hoja de Horneado • Bake Sheet</span>
-              <h2 class="font-display font-extrabold text-xl text-espresso">Pesaje Escalado para Cocina</h2>
-              <p class="text-xs text-espresso-light">
-                ${usingBaggedFallback ? 'Calculado con tu conteo de Embolsado Hoy (aún no hay paquetes capturados en Rutas).' : 'Calculado automáticamente según los paquetes programados en Rutas.'}
-              </p>
+              <h2 class="text-sm sm:text-base font-bold text-espresso">Carga para Camioneta</h2>
+              <p class="text-xs text-espresso-muted">Paquetes asignados en paradas pendientes • Valor carga: <strong class="text-espresso">${formatMoney(truckSales)}</strong></p>
             </div>
-
-            <div class="flex gap-2">
-              ${filters.map(f => `
-                <button onclick="state.bakeFilter = '${f}'; render();" class="px-4 py-2 rounded-2xl text-xs font-bold border transition ${state.bakeFilter === f ? 'bg-espresso text-white border-espresso' : 'bg-cream text-espresso-light border-warmBorder hover:bg-sand'}">
-                  ${f === 'Toda la Semana' ? f : 'Ruta ' + f}
-                </button>
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <button onclick="state.truckDay='Todos'; renderAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${state.truckDay === 'Todos' ? 'bg-espresso text-white' : 'bg-[#F3EFEA] text-espresso-muted hover:text-espresso'}">Todos</button>
+              ${days.map(d => `
+                <button onclick="state.truckDay='${escapeHtml(d)}'; renderAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${state.truckDay === d ? 'bg-espresso text-white' : 'bg-[#F3EFEA] text-espresso-muted hover:text-espresso'}">${escapeHtml(d)}</button>
               `).join('')}
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            ${Object.values(RECIPES).map(rec => {
-              const exactBatches = effectiveDemand.batchesByProduct[rec.id] || 0;
-              const pieces = effectiveDemand.piecesByProduct[rec.id] || 0;
-              const suggestedBatches = exactBatches > 0 ? Math.ceil(exactBatches * 4) / 4 : 1;
-
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3.5">
+            ${PRESENTATIONS.map(p => {
+              const req = truckTotals[p.key];
+              const libre = avail[p.key];
+              const ok = libre >= req;
               return `
-                <div class="bg-white rounded-3xl border ${exactBatches > 0 ? 'border-terracotta/40' : 'border-warmBorder opacity-75'} p-4 sm:p-5 shadow-2xs flex flex-col justify-between gap-4">
-                  <div>
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sand text-espresso">${rec.badge}</span>
-                        <h3 class="font-display font-extrabold text-lg text-espresso mt-1.5">${rec.name}</h3>
+                <div class="p-3 rounded-xl border ${req > 0 ? (ok ? 'bg-sage-soft/50 border-sage-border' : 'bg-crimsonWarm-soft/60 border-crimsonWarm-border') : 'bg-[#FAF8F5] border-borderWarm'}">
+                  <p class="text-xs font-semibold text-espresso-muted truncate">${p.short}</p>
+                  <div class="flex items-baseline justify-between mt-1">
+                    <span class="text-lg font-extrabold text-espresso tabular-nums">${req} <span class="text-[11px] font-medium text-espresso-muted">paq</span></span>
+                    <span class="text-[11px] font-bold ${ok ? 'text-sage' : 'text-crimsonWarm'}">${ok ? '✓ Listo' : 'Faltan ' + (req - Math.max(0, libre))}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function adjustPacked(key, delta) {
+      state.packedStock[key] = Math.max(0, (Number(state.packedStock[key]) || 0) + delta);
+      saveLocal();
+      renderAll();
+    }
+
+    function setPacked(key, val) {
+      state.packedStock[key] = Math.max(0, parseInt(val, 10) || 0);
+      saveLocal();
+      renderAll();
+    }
+
+    function resetPackedCounters() {
+      PRESENTATIONS.forEach(p => { state.packedStock[p.key] = 0; });
+      saveLocal();
+      renderAll();
+      showToast('Contadores de taller en cero', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // PESTAÑA 2: RUTAS Y ENTREGAS (TODAS LAS TIENDAS, SUGERIDOS, REORDENAR)
+    // -------------------------------------------------------------------------
+    function renderRutasTab() {
+      const days = getUniqueDays();
+      const filtered = state.rutas.filter(r => {
+        const matchDay = state.dayFilter === 'Todos' || r.dia === state.dayFilter;
+        const isFact = r.condicion.toLowerCase().includes('fact');
+        let matchStatus = true;
+        if (state.statusFilter === 'Pendiente') matchStatus = r.visitado === 'Pendiente';
+        else if (state.statusFilter === 'Entregados') matchStatus = isDeliveredStatus(r.visitado);
+        else if (state.statusFilter === 'Por Facturar') matchStatus = isFact && isDeliveredStatus(r.visitado) && !r.facturado;
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchSearch = !q || r.tienda.toLowerCase().includes(q) || r.dia.toLowerCase().includes(q);
+        return matchDay && matchStatus && matchSearch;
+      });
+
+      const deliveredCount = state.rutas.filter(r => isDeliveredStatus(r.visitado)).length;
+      let totalVentaRuta = 0;
+      filtered.forEach(r => { totalVentaRuta += getStoreMetrics(r).total; });
+
+      return `
+        <!-- Aviso si no cargaron las tiendas de Google Sheets -->
+        ${state.rutas.length <= 1 ? `
+          <div class="card-editorial p-4 border-amberWarm-border bg-amberWarm-soft flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-espresso">${state.syncError ? escapeHtml(state.syncError) : `Solo se cargaron ${state.rutas.length} tienda(s) desde Sheets`}</p>
+              <p class="text-xs text-espresso-muted mt-0.5">Copia el código actualizado (incluye túnel JSONP anti-bloqueo), pégalo en <strong>Extensiones → Apps Script</strong> y dale <strong>Nueva versión</strong>.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="pullFromDrive(true)" class="px-3 py-2 rounded-xl bg-white border border-amberWarm-border text-espresso text-xs font-bold">Reintentar</button>
+              <button onclick="openScriptHelpModal()" class="px-3.5 py-2 rounded-xl bg-amberWarm text-white text-xs font-bold">Copiar Code.gs</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Barra de Controles de Ruta -->
+        <section class="card-editorial p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-espresso">Ruta de Reparto (${filtered.length} de ${state.rutas.length} tiendas)</h2>
+              <p class="text-xs text-espresso-muted">Visitadas: <strong class="text-sage">${deliveredCount}/${state.rutas.length}</strong> • Venta filtrada: <strong class="text-espresso">${formatMoney(totalVentaRuta)}</strong></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="toggleReorderMode()" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${state.reorderMode ? 'bg-terracotta text-white border-terracotta' : 'bg-white text-espresso border-borderWarm hover:bg-stone-50'}">
+                ${state.reorderMode ? '✓ Guardar Orden' : '⇅ Reordenar'}
+              </button>
+
+              <button onclick="applyAllSuggestedForFilter()" class="px-3 py-2 rounded-xl text-xs font-bold bg-terracotta-soft text-terracotta border border-terracotta-border hover:bg-terracotta hover:text-white transition" title="Cargar pedidos habituales en tiendas pendientes">
+                ⚡ Cargar Sugeridos
+              </button>
+
+              <button onclick="openStoreModal(null)" class="px-3 py-2 rounded-xl text-xs font-bold bg-espresso text-white hover:bg-stone-800 transition">
+                + Nueva Tienda
+              </button>
+            </div>
+          </div>
+
+          <!-- Buscador + Filtros de Día -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" placeholder="Buscar tienda (ej. Super 1, Toyes, Allende)..." value="${escapeHtml(state.searchQuery)}" oninput="state.searchQuery=this.value; renderAll()" class="flex-1 px-3.5 py-2 rounded-xl border border-borderWarm bg-[#FAF8F5] text-xs font-medium focus:outline-none focus:border-terracotta" />
+
+            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+              <button onclick="state.dayFilter='Todos'; renderAll()" class="px-3 py-2 rounded-xl text-xs font-semibold transition ${state.dayFilter === 'Todos' ? 'bg-espresso text-white' : 'bg-[#F3EFEA] text-espresso-muted'}">Todos</button>
+              ${days.map(d => `
+                <button onclick="state.dayFilter='${escapeHtml(d)}'; renderAll()" class="px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${state.dayFilter === d ? 'bg-espresso text-white' : 'bg-[#F3EFEA] text-espresso-muted'}">${escapeHtml(d)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Filtros de Estatus -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+            ${['Todos', 'Pendiente', 'Entregados', 'Por Facturar'].map(st => `
+              <button onclick="state.statusFilter='${st}'; renderAll()" class="px-3 py-1 rounded-full text-[11px] font-semibold border transition ${state.statusFilter === st ? 'bg-terracotta text-white border-terracotta' : 'bg-white text-espresso-muted border-borderWarm hover:text-espresso'}">${st}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Lista de Paradas / Tiendas -->
+        <section class="space-y-2.5">
+          ${filtered.length === 0 ? `
+            <div class="card-editorial p-8 text-center">
+              <p class="text-sm font-bold text-espresso">No hay tiendas con este filtro</p>
+              <p class="text-xs text-espresso-muted mt-1">Prueba cambiando el día arriba a "Todos" o agrega una tienda nueva.</p>
+            </div>
+          ` : filtered.map((r) => {
+            const realIndex = state.rutas.findIndex(item => item.id === r.id);
+            const metrics = getStoreMetrics(r);
+            const isExpanded = state.expandedStoreId === r.id;
+            const isFact = r.condicion.toLowerCase().includes('fact');
+            const hasSuggested = PRESENTATIONS.some(p => (r.suggested && r.suggested[p.key] > 0));
+
+            let statusBtnClass = 'bg-stone-100 text-espresso-muted border-borderWarm';
+            if (r.visitado === 'Visitado') statusBtnClass = 'bg-sage-soft text-sage border-sage-border';
+            else if (r.visitado === 'Pagado') statusBtnClass = 'bg-emerald-600 text-white border-emerald-600';
+            else if (r.visitado === 'No estaba') statusBtnClass = 'bg-amberWarm-soft text-amberWarm border-amberWarm-border';
+
+            return `
+              <div class="card-editorial overflow-hidden transition ${isDeliveredStatus(r.visitado) ? 'border-sage-border/80' : ''}">
+                <!-- Cabecera de la Tienda -->
+                <div class="p-3.5 sm:p-4 flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                    ${state.reorderMode ? `
+                      <div class="flex flex-col gap-1 shrink-0">
+                        <button onclick="moveStore(${realIndex}, -1)" ${realIndex === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-borderWarm bg-[#FAF8F5] hover:bg-stone-200 disabled:opacity-30 text-xs font-bold flex items-center justify-center">↑</button>
+                        <button onclick="moveStore(${realIndex}, 1)" ${realIndex === state.rutas.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg border border-borderWarm bg-[#FAF8F5] hover:bg-stone-200 disabled:opacity-30 text-xs font-bold flex items-center justify-center">↓</button>
                       </div>
-                      <div class="text-right">
-                        <span class="font-display font-extrabold text-2xl text-terracotta block">${fmtNum(exactBatches, 2)} lotes</span>
-                        <span class="text-[11px] text-espresso-light">${fmtNum(pieces, 0)} piezas</span>
+                    ` : `
+                      <span class="w-7 h-7 rounded-lg bg-[#F3EFEA] text-espresso-muted text-xs font-bold flex items-center justify-center shrink-0">${realIndex + 1}</span>
+                    `}
+
+                    <div onclick="toggleExpandStore('${r.id}')" class="min-w-0 flex-1 cursor-pointer">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="font-bold text-sm sm:text-base text-espresso truncate">${escapeHtml(r.tienda)}</h3>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F3EFEA] text-espresso-muted">${escapeHtml(r.dia)}</span>
+                        <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${isFact ? 'bg-amberWarm-soft text-amberWarm' : 'bg-stone-100 text-espresso-muted'}">${escapeHtml(r.condicion)}</span>
+                      </div>
+                      <p class="text-xs text-espresso-muted mt-0.5">
+                        ${metrics.packs > 0
+                          ? `<strong class="text-espresso">${metrics.packs} paq</strong> (${metrics.pieces} pz) • <strong class="text-terracotta">${formatMoney(metrics.total)}</strong>`
+                          : `<span class="text-espresso-faint">Sin paquetes capturados • Toca para editar</span>`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Botones Rápidos Derecha -->
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${isFact && isDeliveredStatus(r.visitado) ? `
+                      <button onclick="toggleFacturado('${r.id}')" class="px-2.5 py-2 rounded-xl text-[11px] font-bold border transition ${r.facturado ? 'bg-sage-soft text-sage border-sage-border' : 'bg-amberWarm-soft text-amberWarm border-amberWarm-border animate-pulse'}" title="Marcar CFDI emitido">
+                        ${r.facturado ? 'CFDI ✓' : 'Facturar'}
+                      </button>
+                    ` : ''}
+
+                    <button onclick="cycleStoreStatus('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border transition active:scale-95 ${statusBtnClass}">
+                      ${escapeHtml(r.visitado)}
+                    </button>
+
+                    <button onclick="openStoreModal('${r.id}')" class="p-2 rounded-xl text-espresso-muted hover:text-espresso hover:bg-stone-100 transition" title="Editar tienda y sugerido">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    </button>
+
+                    <button onclick="toggleExpandStore('${r.id}')" class="p-2 rounded-xl text-espresso-muted hover:text-espresso transition">
+                      <svg class="w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Panel Desplegable de Captura de Paquetes -->
+                ${isExpanded ? `
+                  <div class="px-4 pb-4 pt-2 border-t border-borderWarm bg-[#FCFBF9] space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-espresso-muted uppercase tracking-wide">Paquetes entregados en esta parada</span>
+                      <div class="flex items-center gap-1.5">
+                        ${hasSuggested ? `
+                          <button onclick="applySuggestedToStore('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-terracotta-soft text-terracotta border border-terracotta-border hover:bg-terracotta hover:text-white transition">+ Cargar sugerido</button>
+                        ` : ''}
+                        <button onclick="saveCurrentAsSuggested('${r.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-espresso-muted border border-borderWarm hover:text-espresso transition">Guardar como sugerido</button>
                       </div>
                     </div>
 
-                    <div class="mt-4 bg-cream rounded-2xl p-3.5 border border-warmBorder space-y-1.5">
-                      <p class="text-[11px] font-bold uppercase tracking-wider text-espresso-light mb-1">Ingredientes escalados (1 lote = 1 kg harina):</p>
-                      ${Object.entries(rec.ingredients).map(([ingKey, perKg]) => {
-                        const inv = state.bodega.find(b => b.key === ingKey);
-                        const qty = (exactBatches > 0 ? exactBatches : 1) * perKg;
-                        let qtyLabel = `${fmtNum(qty, 2)} ${inv ? inv.unidad : ''}`;
-                        if (inv && (inv.unidad === 'kg' || inv.unidad === 'L') && qty > 0 && qty < 1) {
-                          qtyLabel = `${Math.round(qty * 1000)} ${inv.unidad === 'kg' ? 'g' : 'ml'}`;
-                        }
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      ${PRESENTATIONS.map(p => {
+                        const qty = Number(r[p.key]) || 0;
                         return `
-                          <div class="flex items-center justify-between text-xs py-1 border-b border-warmBorder/60 last:border-0">
-                            <span class="text-espresso font-medium">${inv ? inv.nombre : ingKey}</span>
-                            <strong class="font-mono text-espresso bg-white px-2 py-0.5 rounded-lg border border-warmBorder">${qtyLabel}</strong>
+                          <div class="p-2.5 rounded-xl bg-white border border-borderWarm flex items-center justify-between gap-1">
+                            <div class="min-w-0">
+                              <p class="text-[11px] font-bold text-espresso truncate">${p.short}</p>
+                              <p class="text-[10px] text-espresso-faint">${formatMoney(p.price)}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button onclick="adjustStoreQty('${r.id}', '${p.key}', -1)" class="w-7 h-7 rounded-lg border border-borderWarm bg-[#FAF8F5] font-bold text-xs flex items-center justify-center">−</button>
+                              <span class="w-6 text-center text-xs font-extrabold tabular-nums">${qty}</span>
+                              <button onclick="adjustStoreQty('${r.id}', '${p.key}', 1)" class="w-7 h-7 rounded-lg bg-espresso text-white font-bold text-xs flex items-center justify-center">+</button>
+                            </div>
                           </div>
                         `;
                       }).join('')}
                     </div>
-
-                    <!-- Ajuste opcional de lotes reales y merma -->
-                    <details class="mt-3">
-                      <summary class="text-xs font-bold text-espresso-light cursor-pointer hover:text-terracotta select-none">
-                        ⚙️ Ajustar lotes reales o merma (%)
-                      </summary>
-                      <div class="mt-2 p-3 rounded-2xl bg-sand/60 border border-warmBorder grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                          <label class="font-bold text-espresso block mb-1">Lotes (kg harina)</label>
-                          <input type="number" id="bakeBatches_${rec.id}" value="${suggestedBatches}" step="0.25" min="0.25" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-warmBorder font-bold text-espresso" />
-                        </div>
-                        <div>
-                          <label class="font-bold text-espresso block mb-1">Merma extra (%)</label>
-                          <input type="number" id="bakeMerma_${rec.id}" value="0" step="1" min="0" max="40" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-warmBorder font-bold text-espresso" />
-                        </div>
-                      </div>
-                    </details>
                   </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </section>
 
-                  <button onclick="markBakedAndSync('${rec.id}', ${suggestedBatches})" class="w-full py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-98">
-                    🔥 Marcar como Horneado y Descontar Bodega
-                  </button>
-                </div>
-              `;
-            }).join('')}
+        <!-- Pie de Cierre Semanal -->
+        <section class="card-editorial p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FCFBF9]">
+          <div>
+            <h3 class="text-sm font-bold text-espresso">Cierre de Semana</h3>
+            <p class="text-xs text-espresso-muted">Archiva las entregas marcadas en "Historial de Entregas" y limpia la ruta en cero para la siguiente semana.</p>
           </div>
-        </div>
+          <button onclick="openCloseWeekModal()" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold shrink-0 transition active:scale-95">
+            Cerrar Semana y Archivar
+          </button>
+        </section>
       `;
     }
 
-    // =========================================================================
-    // PESTAÑA 4: BODEGA (INVENTARIO EN VIVO + LISTA WHATSAPP)
-    // =========================================================================
-    function renderBodega(analytics) {
-      return `
-        <div class="space-y-5">
-          <div class="bg-white p-4 sm:p-5 rounded-3xl border border-warmBorder shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-sage">Sincronizado con Bodega_e_Insumos</span>
-              <h2 class="font-display font-extrabold text-xl text-espresso">Bodega e Inventario</h2>
-              <p class="text-xs text-espresso-light">Cualquier compra o ajuste se guarda automáticamente en tu hoja de Google Drive.</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="openCompraModal()" class="px-4 py-2.5 rounded-2xl bg-sage hover:bg-sage-dark text-white text-xs font-bold shadow-2xs transition active:scale-95">
-                + Compra
-              </button>
-              <button onclick="copyShoppingListWhatsApp()" class="px-4 py-2.5 rounded-2xl bg-espresso hover:bg-espresso-light text-white text-xs font-bold shadow-2xs transition active:scale-95">
-                📋 Copiar Lista de Compras para WhatsApp (${analytics.shoppingList.length})
-              </button>
-            </div>
-          </div>
-
-          <!-- Tarjetas de los 16 insumos -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            ${analytics.bodegaAnalyzed.map((item, idx) => {
-              const badgeStyle = item.level === 'danger'
-                ? 'bg-crimson-light text-crimson border-red-200'
-                : item.level === 'warn'
-                  ? 'bg-amberWarm-light text-amberWarm border-amber-200'
-                  : 'bg-sage-light text-sage border-green-200';
-              const barColor = item.level === 'danger'
-                ? 'bg-crimson'
-                : item.level === 'warn'
-                  ? 'bg-amberWarm'
-                  : 'bg-sage';
-              const badgeLabel = item.level === 'danger'
-                ? 'COMPRAR YA'
-                : item.level === 'warn'
-                  ? 'POR AGOTARSE'
-                  : 'OK';
-
-              const maxScale = Math.max(item.required + item.minimo, item.stock, 1);
-              const pct = Math.min(100, Math.round((item.stock / maxScale) * 100));
-
-              return `
-                <div class="bg-white p-4 rounded-3xl border border-warmBorder shadow-2xs flex flex-col justify-between gap-3">
-                  <div>
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-espresso-light">${item.categoria}</span>
-                        <h3 class="font-display font-bold text-base text-espresso">${item.nombre}</h3>
-                      </div>
-                      <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${badgeStyle} shrink-0">${badgeLabel}</span>
-                    </div>
-
-                    <p class="text-xs font-semibold text-terracotta mt-1">${item.autonomyText}</p>
-
-                    <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden mt-2.5">
-                      <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-                    </div>
-
-                    <div class="flex items-center justify-between text-[11px] text-espresso-light mt-2">
-                      <span>Uso semana: <strong>${fmtNum(item.required, 2)} ${item.unidad}</strong></span>
-                      <span>Mínimo: <strong>${fmtNum(item.minimo, 1)} ${item.unidad}</strong></span>
-                      <span>Costo: <strong>${fmtMoney(item.costo)}</strong></span>
-                    </div>
-                  </div>
-
-                  <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-warmBorder">
-                    <div class="flex items-center gap-1.5 bg-cream px-3 py-1.5 rounded-2xl border border-warmBorder">
-                      <span class="text-xs font-semibold text-espresso-light">Stock:</span>
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        value="${item.stock}"
-                        onchange="updateBodegaStock(${idx}, this.value)"
-                        class="w-16 text-right font-display font-extrabold text-sm text-espresso bg-white border border-warmBorder rounded-xl px-1.5 py-0.5"
-                      />
-                      <span class="text-xs font-bold text-espresso-light">${item.unidad}</span>
-                    </div>
-
-                    <button onclick="openCompraModal(${idx})" class="px-3.5 py-2 rounded-2xl bg-sage-light hover:bg-green-200/70 text-sage text-xs font-extrabold transition active:scale-95">
-                      + Compra
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `;
+    function toggleExpandStore(id) {
+      state.expandedStoreId = state.expandedStoreId === id ? null : id;
+      renderAll();
     }
 
-    // =========================================================================
-    // 5. ACCIONES INTERACTIVAS CON SINCRONIZACIÓN AUTOMÁTICA
-    // =========================================================================
-    function adjustBaggedToday(presId, delta) {
-      state.baggedToday[presId] = Math.max(0, Number(state.baggedToday[presId] || 0) + delta);
-      saveLocalCache();
-      render();
+    function toggleReorderMode() {
+      state.reorderMode = !state.reorderMode;
+      if (!state.reorderMode) {
+        schedulePushToDrive();
+        showToast('Orden de ruta guardado en Google Sheets', 'success');
+      }
+      renderAll();
     }
 
-    function resetBaggedToday() {
-      state.baggedToday = { c3: 0, c5: 0, c15: 0, e4: 0, e12: 0, cp2: 0, cc2: 0 };
-      saveLocalCache();
-      render();
-      notify('Conteo de embolsado reiniciado');
+    function moveStore(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.rutas.length) return;
+      const temp = state.rutas[index];
+      state.rutas[index] = state.rutas[target];
+      state.rutas[target] = temp;
+      state.rutas.forEach((r, i) => { r.orden = i + 1; });
+      saveLocal();
+      renderAll();
     }
 
-    function deductBaggedFromBodega() {
-      const bag = computeFromCounts(state.baggedToday);
-      if (bag.totalPackages <= 0) return;
+    function cycleStoreStatus(id) {
+      const r = state.rutas.find(item => item.id === id);
+      if (!r) return;
+      const order = ['Pendiente', 'Visitado', 'Pagado', 'No estaba'];
+      const next = order[(order.indexOf(r.visitado) + 1) % order.length];
+      r.visitado = next;
+      schedulePushToDrive();
+      renderAll();
+      if (isDeliveredStatus(next)) {
+        showToast(`${r.tienda}: ${next} (descontado de taller)`, 'success');
+      }
+    }
 
-      state.bodega.forEach(item => {
-        const used = bag.requiredByKey[item.key] || 0;
-        if (used > 0) {
-          item.stock = Math.max(0, Number((item.stock - used).toFixed(3)));
-        }
+    function toggleFacturado(id) {
+      const r = state.rutas.find(item => item.id === id);
+      if (!r) return;
+      r.facturado = !r.facturado;
+      saveLocal();
+      renderAll();
+      showToast(r.facturado ? `CFDI marcado como emitido para ${r.tienda}` : `CFDI marcado pendiente`, 'info');
+    }
+
+    function adjustStoreQty(id, key, delta) {
+      const r = state.rutas.find(item => item.id === id);
+      if (!r) return;
+      r[key] = Math.max(0, (Number(r[key]) || 0) + delta);
+      schedulePushToDrive();
+      renderAll();
+    }
+
+    function applySuggestedToStore(id) {
+      const r = state.rutas.find(item => item.id === id);
+      if (!r || !r.suggested) return;
+      PRESENTATIONS.forEach(p => {
+        r[p.key] = Number(r.suggested[p.key]) || 0;
       });
-
-      resetBaggedToday();
       schedulePushToDrive();
-      render();
-      notify('✅ Insumos y bolsas descontados de Bodega y enviados a Drive');
+      renderAll();
+      showToast(`Pedido sugerido cargado en ${r.tienda}`, 'success');
     }
 
-    function cycleStopStatus(idx) {
-      const r = state.rutas[idx];
+    function saveCurrentAsSuggested(id) {
+      const r = state.rutas.find(item => item.id === id);
       if (!r) return;
-      if (r.visitado === 'Pendiente') {
-        r.visitado = 'Visitado';
-      } else if (r.visitado === 'Visitado') {
-        r.visitado = 'Pagado';
-      } else {
-        r.visitado = 'Pendiente';
-      }
-      schedulePushToDrive();
-      render();
+      r.suggested = emptyCounts();
+      PRESENTATIONS.forEach(p => {
+        r.suggested[p.key] = Number(r[p.key]) || 0;
+      });
+      saveLocal();
+      renderAll();
+      showToast(`Guardado como pedido habitual de ${r.tienda}`, 'success');
     }
 
-    function setStopStatus(idx, status) {
-      const r = state.rutas[idx];
-      if (!r) return;
-      r.visitado = status;
-      schedulePushToDrive();
-      render();
-    }
-
-    function toggleExpandRouteCard(idx) {
-      state.expandedCards[idx] = !state.expandedCards[idx];
-      render();
-    }
-
-    function adjustRouteQty(idx, presId, delta) {
-      const r = state.rutas[idx];
-      if (!r) return;
-      r[presId] = Math.max(0, Number(r[presId] || 0) + delta);
-      if (r[presId] > 0 && r.visitado === 'Pendiente') {
-        r.visitado = 'Visitado';
-      }
-      schedulePushToDrive();
-      render();
-    }
-
-    function resetWeekChecklist() {
+    function applyAllSuggestedForFilter() {
+      let updated = 0;
       state.rutas.forEach(r => {
-        r.visitado = 'Pendiente';
-        r.c3 = 0; r.c5 = 0; r.c15 = 0; r.e4 = 0; r.e12 = 0; r.cp2 = 0; r.cc2 = 0;
+        const matchDay = state.dayFilter === 'Todos' || r.dia === state.dayFilter;
+        if (matchDay && r.visitado === 'Pendiente' && r.suggested) {
+          const hasSug = PRESENTATIONS.some(p => (r.suggested[p.key] || 0) > 0);
+          if (hasSug) {
+            PRESENTATIONS.forEach(p => { r[p.key] = Number(r.suggested[p.key]) || 0; });
+            updated++;
+          }
+        }
       });
-      schedulePushToDrive();
-      render();
-      notify('↻ Semana reiniciada y sincronizada con Drive');
+      if (updated > 0) {
+        schedulePushToDrive();
+        renderAll();
+        showToast(`Sugeridos cargados en ${updated} tienda(s)`, 'success');
+      } else {
+        showToast('Edita una tienda (ícono lápiz) para guardar su pedido sugerido primero', 'info');
+      }
     }
 
-    function markBakedAndSync(recId, defaultBatches) {
-      const rec = RECIPES[recId];
-      if (!rec) return;
+    // -------------------------------------------------------------------------
+    // PESTAÑA 3: HORNEAR Y BODEGA (INSUMOS Y LOTES)
+    // -------------------------------------------------------------------------
+    function renderBodegaTab() {
+      const recipeList = Object.values(RECIPES);
+      const neededMap = {};
+      recipeList.forEach(rec => {
+        const batches = Number(state.bakeBatches[rec.id]) || 0;
+        rec.ingredients.forEach(ing => {
+          neededMap[ing.id] = (neededMap[ing.id] || 0) + (ing.qty * batches);
+        });
+      });
 
-      const batchInput = document.getElementById(`bakeBatches_${recId}`);
-      const mermaInput = document.getElementById(`bakeMerma_${recId}`);
-      const batches = batchInput ? Math.max(0.1, Number(batchInput.value || defaultBatches)) : defaultBatches;
-      const mermaPct = mermaInput ? Math.max(0, Number(mermaInput.value || 0)) : 0;
-      const factor = batches * (1 + mermaPct / 100);
+      const alertsCount = state.inventory.filter(item => item.stock <= item.minStock).length;
 
-      Object.entries(rec.ingredients).forEach(([ingKey, perKg]) => {
-        const inv = state.bodega.find(b => b.key === ingKey);
-        if (inv) {
-          inv.stock = Math.max(0, Number((inv.stock - factor * perKg).toFixed(3)));
+      return `
+        <!-- SECCIÓN A: CALCULADORA DE HORNEADO POR LOTES -->
+        <section class="card-editorial p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderWarm pb-3">
+            <div>
+              <h2 class="text-base font-bold text-espresso">Producción y Horneado por Lotes</h2>
+              <p class="text-xs text-espresso-muted">Selecciona los lotes que se hornearon hoy para descontar harina, manteca y rellenos de bodega.</p>
+            </div>
+            <button onclick="confirmBakeBatches()" class="px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white text-xs font-bold shrink-0 transition active:scale-95">
+              ✓ Marcar como Horneado
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${recipeList.map(rec => {
+              const batches = Number(state.bakeBatches[rec.id]) || 0;
+              return `
+                <div class="p-3.5 rounded-xl border border-borderWarm bg-[#FAF8F5] flex items-center justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-sm text-espresso">${rec.name}</h3>
+                    <p class="text-xs text-espresso-muted mt-0.5">${batches * rec.yieldPieces} piezas est. • ${rec.bakeTime}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="adjustBatch('${rec.id}', -1)" class="w-8 h-8 rounded-lg border border-borderWarm bg-white font-bold text-sm flex items-center justify-center">−</button>
+                    <span class="w-7 text-center font-extrabold text-sm tabular-nums">${batches}</span>
+                    <button onclick="adjustBatch('${rec.id}', 1)" class="w-8 h-8 rounded-lg bg-espresso text-white font-bold text-sm flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- SECCIÓN B: INVENTARIO DE BODEGA E INSUMOS -->
+        <section class="card-editorial overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-borderWarm flex items-center justify-between gap-2 bg-[#FCFBF9]">
+            <div>
+              <h2 class="text-base font-bold text-espresso">Bodega de Materia Prima y Empaque</h2>
+              <p class="text-xs text-espresso-muted">${alertsCount > 0 ? `<span class="text-crimsonWarm font-bold">${alertsCount} insumo(s) en mínimo</span>` : 'Inventario saludable'} • Sincronizado con Bodega_e_Insumos</p>
+            </div>
+          </div>
+
+          <div class="divide-y divide-borderWarm">
+            ${state.inventory.map((item, idx) => {
+              const isLow = item.stock <= item.minStock;
+              const reqBake = neededMap[item.id] || 0;
+              return `
+                <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[#FCFBF9]">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-sm text-espresso">${escapeHtml(item.name)}</span>
+                      <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#F3EFEA] text-espresso-muted">${escapeHtml(item.category)}</span>
+                      ${isLow ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-crimsonWarm-soft text-crimsonWarm border border-crimsonWarm-border">Comprar ya</span>` : ''}
+                    </div>
+                    <p class="text-xs text-espresso-muted mt-0.5">
+                      Mínimo: ${item.minStock} ${item.unit}
+                      ${reqBake > 0 ? ` • Lotes seleccionados usan: <strong class="text-terracotta">${reqBake.toFixed(2)} ${item.unit}</strong>` : ''}
+                    </p>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="adjustInventory(${idx}, -1)" class="w-8 h-8 rounded-lg border border-borderWarm bg-white font-bold text-sm flex items-center justify-center">−</button>
+                    <input type="number" step="0.5" min="0" value="${item.stock}" onchange="setInventory(${idx}, this.value)" class="w-16 h-8 text-center font-extrabold text-xs rounded-lg border border-borderWarm bg-[#FAF8F5] text-espresso" />
+                    <span class="text-[11px] font-semibold text-espresso-muted w-9">${escapeHtml(item.unit)}</span>
+                    <button onclick="adjustInventory(${idx}, 1)" class="w-8 h-8 rounded-lg bg-espresso text-white font-bold text-sm flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function adjustBatch(recId, delta) {
+      state.bakeBatches[recId] = Math.max(0, (Number(state.bakeBatches[recId]) || 0) + delta);
+      renderAll();
+    }
+
+    function confirmBakeBatches() {
+      let totalBatches = 0;
+      Object.values(RECIPES).forEach(rec => {
+        const b = Number(state.bakeBatches[rec.id]) || 0;
+        totalBatches += b;
+        if (b > 0) {
+          rec.ingredients.forEach(ing => {
+            const invItem = state.inventory.find(i => i.id === ing.id);
+            if (invItem) {
+              invItem.stock = Math.max(0, Number((invItem.stock - (ing.qty * b)).toFixed(2)));
+            }
+          });
         }
       });
 
-      const cons = state.bodega.find(b => b.key === 'conservadores');
-      if (cons) {
-        cons.stock = Math.max(0, Number((cons.stock - factor).toFixed(2)));
+      if (totalBatches === 0) {
+        showToast('Selecciona al menos 1 lote para hornear', 'info');
+        return;
       }
 
       schedulePushToDrive();
-      render();
-      notify(`🔥 ${fmtNum(batches, 2)} lotes de ${rec.name} descontados y guardados en Drive`);
+      renderAll();
+      showToast(`Insumos de ${totalBatches} lote(s) descontados de bodega`, 'success');
     }
 
-    function updateBodegaStock(idx, val) {
-      if (!state.bodega[idx]) return;
-      state.bodega[idx].stock = Math.max(0, Number(val || 0));
+    function adjustInventory(idx, delta) {
+      if (!state.inventory[idx]) return;
+      state.inventory[idx].stock = Math.max(0, Number((state.inventory[idx].stock + delta).toFixed(2)));
       schedulePushToDrive();
-      render();
-      notify(`Stock de ${state.bodega[idx].nombre} actualizado`);
+      renderAll();
     }
 
-    // MODAL: + COMPRA EN BODEGA
-    function openCompraModal(preIdx = 0) {
-      const modal = document.getElementById('appModal');
-      const box = document.getElementById('appModalBox');
-      box.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-warmBorder pb-3">
-            <h3 class="font-display font-extrabold text-lg text-espresso">+ Registrar Compra en Bodega</h3>
-            <button onclick="closeModal()" class="text-espresso-light hover:text-espresso font-bold text-lg">✕</button>
-          </div>
-          <div class="space-y-3 text-sm">
-            <div>
-              <label class="block text-xs font-bold text-espresso mb-1">Insumo</label>
-              <select id="compraIdxSelect" class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-warmBorder font-semibold text-espresso">
-                ${state.bodega.map((b, i) => `<option value="${i}" ${i === preIdx ? 'selected' : ''}>${b.nombre} (Hay ${fmtNum(b.stock, 1)} ${b.unidad})</option>`).join('')}
-              </select>
-            </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-espresso mb-1">Cantidad comprada</label>
-                <input type="number" id="compraQtyInput" value="12" step="0.5" min="0.1" class="w-full px-3.5 py-2.5 rounded-2xl border border-warmBorder font-bold text-espresso" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-espresso mb-1">Costo total ($ opcional)</label>
-                <input type="number" id="compraCostInput" placeholder="Ej. 684" step="1" min="0" class="w-full px-3.5 py-2.5 rounded-2xl border border-warmBorder font-semibold text-espresso" />
-              </div>
-            </div>
-          </div>
-          <div class="flex justify-end gap-2 pt-2">
-            <button onclick="closeModal()" class="px-4 py-2.5 rounded-2xl bg-sand text-espresso text-xs font-bold">Cancelar</button>
-            <button onclick="submitCompraModal()" class="px-4 py-2.5 rounded-2xl bg-sage text-white text-xs font-bold">Guardar en Drive</button>
-          </div>
-        </div>
-      `;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function submitCompraModal() {
-      const idx = Number(document.getElementById('compraIdxSelect').value);
-      const qty = Number(document.getElementById('compraQtyInput').value || 0);
-      const cost = Number(document.getElementById('compraCostInput').value || 0);
-      if (qty <= 0 || !state.bodega[idx]) return;
-
-      state.bodega[idx].stock = Number((state.bodega[idx].stock + qty).toFixed(3));
-      if (cost > 0) {
-        state.bodega[idx].costo = Number((cost / qty).toFixed(2));
-      }
+    function setInventory(idx, val) {
+      if (!state.inventory[idx]) return;
+      state.inventory[idx].stock = Math.max(0, parseFloat(val) || 0);
       schedulePushToDrive();
-      closeModal();
-      render();
-      notify(`✅ +${qty} ${state.bodega[idx].unidad} de ${state.bodega[idx].nombre} guardados en Drive`);
+      renderAll();
     }
 
-    // MODAL: CONFIGURACIÓN ENLACE GOOGLE APPS SCRIPT
-    function openSettingsModal() {
-      const modal = document.getElementById('appModal');
-      const box = document.getElementById('appModalBox');
-      box.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between border-b border-warmBorder pb-3">
-            <h3 class="font-display font-extrabold text-lg text-espresso">Conexión en Vivo con Google Drive</h3>
-            <button onclick="closeModal()" class="text-espresso-light hover:text-espresso font-bold text-lg">✕</button>
-          </div>
-          <p class="text-xs text-espresso-light">
-            URL de tu implementación de Google Apps Script (sincroniza en tiempo real entre Yael y Yoz):
-          </p>
-          <input type="text" id="scriptUrlInput" value="${getScriptUrl()}" class="w-full p-3 rounded-2xl bg-cream border border-warmBorder text-xs font-mono text-espresso" />
-          <div class="flex flex-wrap justify-between gap-2 pt-2">
-            <button onclick="resetDefaultUrl()" class="px-3 py-2 rounded-2xl bg-sand text-espresso text-xs font-bold">Restaurar URL original</button>
-            <button onclick="saveCustomUrl()" class="px-4 py-2.5 rounded-2xl bg-terracotta text-white text-xs font-bold">Guardar y Sincronizar</button>
-          </div>
-        </div>
-      `;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function saveCustomUrl() {
-      const val = document.getElementById('scriptUrlInput').value.trim();
-      if (val) {
-        localStorage.setItem(URL_STORAGE_KEY, val);
-        closeModal();
-        pullFromDrive(true);
-      }
-    }
-
-    function resetDefaultUrl() {
-      localStorage.setItem(URL_STORAGE_KEY, DEFAULT_SCRIPT_URL);
-      closeModal();
-      pullFromDrive(true);
+    // =========================================================================
+    // 6. MODALES (EDITAR/CREAR TIENDA, CERRAR SEMANA Y SCRIPT SHEETS)
+    // =========================================================================
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
     }
 
     function closeModal() {
-      const modal = document.getElementById('appModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('modalBackdrop').classList.add('hidden');
     }
 
-    function copyShoppingListWhatsApp() {
-      const analytics = getAnalytics();
-      let text = `🛒 *LISTA DE COMPRAS - EL HORNO DE ROSY*\n`;
-      if (analytics.shoppingList.length === 0) {
-        text += `✅ Todo el inventario cubre la semana y el stock mínimo.`;
+    function openStoreModal(storeId) {
+      const existing = storeId ? state.rutas.find(r => r.id === storeId) : null;
+      const r = existing || {
+        id: null,
+        dia: state.dayFilter !== 'Todos' ? state.dayFilter : 'Martes',
+        tienda: '',
+        condicion: 'Contado',
+        visitado: 'Pendiente',
+        ...emptyCounts(),
+        suggested: emptyCounts()
+      };
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+            <h3 class="text-base font-bold text-espresso">${existing ? 'Editar Tienda y Pedido Habitual' : 'Agregar Nueva Tienda'}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-espresso-muted hover:text-espresso">✕</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-espresso-muted mb-1">Nombre de la Tienda / Cliente</label>
+              <input id="modalStoreName" type="text" value="${escapeHtml(r.tienda)}" placeholder="Ej. Súper 1 Hidalgo" class="w-full px-3.5 py-2.5 rounded-xl border border-borderWarm bg-[#FAF8F5] text-sm font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-espresso-muted mb-1">Día de Ruta</label>
+              <input id="modalStoreDay" type="text" value="${escapeHtml(r.dia)}" placeholder="Ej. Martes, Miércoles, Viernes" class="w-full px-3.5 py-2.5 rounded-xl border border-borderWarm bg-[#FAF8F5] text-sm font-semibold" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-espresso-muted mb-1">Condición de Pago</label>
+              <select id="modalStoreCond" class="w-full px-3.5 py-2.5 rounded-xl border border-borderWarm bg-[#FAF8F5] text-sm font-semibold">
+                <option value="Contado" ${r.condicion === 'Contado' ? 'selected' : ''}>Contado</option>
+                <option value="Crédito" ${r.condicion === 'Crédito' ? 'selected' : ''}>Crédito</option>
+                <option value="Factura" ${r.condicion.toLowerCase().includes('fact') ? 'selected' : ''}>Factura (CFDI)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-borderWarm">
+            <p class="text-xs font-bold text-espresso mb-2">Pedido Sugerido Habitual (Aproximado)</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              ${PRESENTATIONS.map(p => `
+                <div class="p-2 rounded-xl border border-borderWarm bg-[#FAF8F5]">
+                  <label class="block text-[11px] font-bold text-espresso-muted truncate">${p.short}</label>
+                  <input id="sug_${p.key}" type="number" min="0" value="${(r.suggested && r.suggested[p.key]) || 0}" class="w-full mt-1 px-2 py-1 rounded-lg border border-borderWarm bg-white text-center text-xs font-extrabold" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-borderWarm">
+            ${existing ? `
+              <button onclick="deleteStore('${existing.id}')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-crimsonWarm bg-crimsonWarm-soft border border-crimsonWarm-border">Eliminar</button>
+            ` : '<div></div>'}
+            <div class="flex items-center gap-2">
+              <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-espresso-muted border border-borderWarm">Cancelar</button>
+              <button onclick="saveStoreFromModal('${existing ? existing.id : ''}')" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-espresso text-white">Guardar Tienda</button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function saveStoreFromModal(existingId) {
+      const name = document.getElementById('modalStoreName').value.trim();
+      const dia = document.getElementById('modalStoreDay').value.trim() || 'Miércoles';
+      const condicion = document.getElementById('modalStoreCond').value;
+      if (!name) {
+        showToast('Escribe el nombre de la tienda', 'error');
+        return;
+      }
+
+      const suggested = emptyCounts();
+      PRESENTATIONS.forEach(p => {
+        suggested[p.key] = Math.max(0, parseInt(document.getElementById('sug_' + p.key).value, 10) || 0);
+      });
+
+      if (existingId) {
+        const r = state.rutas.find(item => item.id === existingId);
+        if (r) {
+          r.tienda = name;
+          r.dia = dia;
+          r.condicion = condicion;
+          r.suggested = suggested;
+        }
       } else {
-        analytics.shoppingList.forEach(s => {
-          const tag = s.urgent ? '🔴' : '🟡';
-          text += `${tag} ${s.nombre}: *${fmtNum(s.buyQty, 1)} ${s.unidad}* (~${fmtMoney(s.estCost)})\n`;
-        });
-        text += `\n💰 *Total estimado:* ${fmtMoney(analytics.shoppingCost)}`;
+        state.rutas.push(normalizeRuta({
+          dia,
+          tienda: name,
+          condicion,
+          visitado: 'Pendiente',
+          ...emptyCounts(),
+          suggested
+        }, state.rutas.length));
       }
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      notify('📋 Lista de compras copiada para WhatsApp');
+
+      closeModal();
+      schedulePushToDrive();
+      renderAll();
+      showToast(existingId ? 'Tienda actualizada' : 'Tienda agregada a la ruta', 'success');
     }
 
-    // =========================================================================
-    // 6. RESPALDO EXCEL (.XLSX)
-    // =========================================================================
-    function exportBackupExcel() {
+    function deleteStore(id) {
+      state.rutas = state.rutas.filter(r => r.id !== id);
+      state.rutas.forEach((r, i) => { r.orden = i + 1; });
+      closeModal();
+      schedulePushToDrive();
+      renderAll();
+      showToast('Tienda eliminada', 'info');
+    }
+
+    function openCloseWeekModal() {
+      const deliveredStores = state.rutas.filter(r => isDeliveredStatus(r.visitado));
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+            <h3 class="text-base font-bold text-espresso">Cerrar Semana y Archivar</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-espresso-muted">✕</button>
+          </div>
+          <p class="text-xs text-espresso-muted leading-relaxed">
+            Se archivarán <strong class="text-espresso">${deliveredStores.length} entrega(s)</strong> en la pestaña <strong>Historial de Entregas</strong> de tu Google Sheet y todas las tiendas volverán a <strong>Pendiente</strong> con <strong>0</strong> paquetes para arrancar la nueva semana.
+          </p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-espresso-muted border border-borderWarm">Cancelar</button>
+            <button onclick="executeCloseWeek()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-terracotta text-white">Sí, Cerrar Semana</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeCloseWeek() {
+      const fecha = new Date().toISOString().slice(0, 10);
+      const snapshotRutas = JSON.parse(JSON.stringify(state.rutas));
+
+      state.rutas.forEach(r => {
+        r.visitado = 'Pendiente';
+        r.facturado = false;
+        PRESENTATIONS.forEach(p => { r[p.key] = 0; });
+      });
+
+      closeModal();
+      saveLocal();
+      renderAll();
+      showToast('Archivando semana en Google Sheets...', 'info');
+
       try {
-        const analytics = getAnalytics();
-        const wb = XLSX.utils.book_new();
-
-        const rutasRows = state.rutas.map(r => ({
-          Orden: r.orden,
-          Dia: r.dia,
-          Tienda: r.tienda,
-          Condicion: r.condicion,
-          Visitado: r.visitado,
-          Coricos_B3: r.c3,
-          Coricos_B5: r.c5,
-          Coricos_C15: r.c15,
-          Empanadas_B4: r.e4,
-          Empanadas_C12: r.e12,
-          Coyota_Pil_B2: r.cp2,
-          Coyota_Caj_B2: r.cc2
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rutasRows), 'Rutas_y_Entregas_Semana');
-
-        const bodegaRows = analytics.bodegaAnalyzed.map(b => ({
-          ID: b.id,
-          Insumo: b.nombre,
-          Categoria: b.categoria,
-          Unidad: b.unidad,
-          Costo_Unitario: b.costo,
-          Stock_Actual: Number(b.stock.toFixed(2)),
-          Consumo_Semana: Number(b.required.toFixed(2)),
-          Stock_Minimo: b.minimo,
-          Estado: b.level === 'danger' ? 'COMPRAR YA' : b.level === 'warn' ? 'POR AGOTARSE' : 'OK'
-        }));
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bodegaRows), 'Bodega_e_Insumos');
-
-        XLSX.writeFile(wb, `Respaldo_El_Horno_de_Rosy_${new Date().toISOString().slice(0, 10)}.xlsx`);
-        notify('📥 Respaldo Excel (.xlsx) descargado');
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'closeWeek',
+            fecha,
+            rutas: snapshotRutas
+          })
+        });
+        showToast('Semana archivada y ruta reiniciada en cero', 'success');
       } catch (e) {
-        console.error(e);
-        notify('Error al generar respaldo Excel', 'err');
+        showToast('Ruta reiniciada localmente; revisa conexión para archivar', 'error');
       }
     }
 
-    // =========================================================================
-    // 7. RENDERIZADO GENERAL
-    // =========================================================================
-    function render() {
-      const analytics = getAnalytics();
-      const alertCount = analytics.bodegaAnalyzed.filter(b => b.level !== 'ok').length;
-      renderSyncBadge();
-      renderNav(alertCount);
+    function openScriptHelpModal() {
+      const gsCode = `const SHEET_RUTAS = "Rutas_y_Entregas_Semana";
+const SHEET_BODEGA = "Bodega_e_Insumos";
 
-      const main = document.getElementById('mainView');
-      if (state.activeTab === 'hoy') {
-        main.innerHTML = renderHoy(analytics);
-      } else if (state.activeTab === 'rutas') {
-        main.innerHTML = renderRutas();
-      } else if (state.activeTab === 'hornear') {
-        main.innerHTML = renderHornear();
-      } else if (state.activeTab === 'bodega') {
-        main.innerHTML = renderBodega(analytics);
-      }
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const data = {
+    rutas: readRutas(ss.getSheetByName(SHEET_RUTAS)),
+    bodega: readBodega(ss.getSheetByName(SHEET_BODEGA)),
+    updatedAt: new Date().toISOString()
+  };
+  const cb = e && e.parameter && e.parameter.callback;
+  if (cb) {
+    return ContentService.createTextOutput(cb + "(" + JSON.stringify(data) + ");")
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return jsonResponse(data);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const payload = JSON.parse(e.postData.contents);
+
+  if (payload.action === "closeWeek") {
+    const fecha = payload.fecha || Utilities.formatDate(new Date(), "America/Hermosillo", "yyyy-MM-dd");
+    const rutas = payload.rutas || [];
+    const histSheet = ss.getSheetByName("Historial de Entregas");
+    const rutaSheet = ss.getSheetByName(SHEET_RUTAS);
+
+    if (histSheet) {
+      rutas.forEach(r => {
+        if (r.visitado === "Visitado" || r.visitado === "Pagado") {
+          const totalPzs = (r.c3*3)+(r.c5*5)+(r.c15*15)+(r.e4*4)+(r.e12*12)+(r.cp2*2)+(r.cc2*2)+((r.gf25||0)*25);
+          const totalVenta = (r.c3*8.5)+(r.c5*14)+(r.c15*40)+(r.e4*16)+(r.e12*45)+(r.cp2*20)+(r.cc2*20)+((r.gf25||0)*28);
+          if (totalPzs > 0) {
+            histSheet.appendRow([fecha, r.tienda, r.c3, r.c5, r.c15, r.e4, r.e12, 0, r.gf25||0, totalPzs, 0, totalVenta, r.visitado === "Pagado" ? "si" : "no", "Si", r.condicion]);
+          }
+        }
+      });
     }
 
-    window.onload = function() {
-      loadLocalCache();
-      render();
+    if (rutaSheet && rutas.length > 0) {
+      const resetRows = rutas.map(() => ["Pendiente", 0, 0, 0, 0, 0, 0, 0]);
+      rutaSheet.getRange(5, 5, resetRows.length, 8).setValues(resetRows);
+    }
+    return jsonResponse({ ok: true });
+  }
+
+  if (payload.rutas) writeRutas(ss.getSheetByName(SHEET_RUTAS), payload.rutas);
+  if (payload.bodega) writeBodega(ss.getSheetByName(SHEET_BODEGA), payload.bodega);
+  return jsonResponse({ ok: true });
+}
+
+function readRutas(sheet) {
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 5) return [];
+  const maxCols = Math.max(15, sheet.getLastColumn());
+  const values = sheet.getRange(5, 1, lastRow - 4, maxCols).getValues();
+  const out = [];
+  for (let i = 0; i < values.length; i++) {
+    const row = values[i];
+    const tienda = String(row[2] || "").trim();
+    if (!tienda || tienda.toUpperCase().includes("TOTAL")) continue;
+    out.push({
+      orden: Number(row[0]) || (i + 1),
+      dia: String(row[1] || "Miércoles").trim(),
+      tienda: tienda,
+      condicion: String(row[3] || "Contado").trim(),
+      visitado: String(row[4] || "Pendiente").trim(),
+      c3: Number(row[5]) || 0,
+      c5: Number(row[6]) || 0,
+      c15: Number(row[7]) || 0,
+      e4: Number(row[8]) || 0,
+      e12: Number(row[9]) || 0,
+      cp2: Number(row[10]) || 0,
+      cc2: Number(row[11]) || 0,
+      gf25: Number(row[14]) || 0
+    });
+  }
+  return out;
+}
+
+function writeRutas(sheet, rutas) {
+  if (!sheet || !rutas.length) return;
+  const rows = rutas.map((r, i) => [
+    i + 1, r.dia, r.tienda, r.condicion, r.visitado,
+    r.c3, r.c5, r.c15, r.e4, r.e12, r.cp2, r.cc2
+  ]);
+  sheet.getRange(5, 1, rows.length, 12).setValues(rows);
+  const gfRows = rutas.map(r => [r.gf25 || 0]);
+  sheet.getRange(5, 15, gfRows.length, 1).setValues(gfRows);
+}
+
+function readBodega(sheet) {
+  if (!sheet) return [];
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 5) return [];
+  const values = sheet.getRange(5, 1, lastRow - 4, 8).getValues();
+  return values.filter(r => r[1]).map(r => ({
+    id: String(r[0]), name: String(r[1]), category: String(r[2]),
+    unit: String(r[3]), cost: Number(r[4]) || 0, stock: Number(r[5]) || 0,
+    weeklyEst: Number(r[6]) || 1, minStock: Number(r[7]) || 1
+  }));
+}
+
+function writeBodega(sheet, bodega) {
+  if (!sheet || !bodega.length) return;
+  const stocks = bodega.map(b => [b.stock]);
+  sheet.getRange(5, 6, stocks.length, 1).setValues(stocks);
+}
+
+function jsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      openModal(`
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-3">
+            <h3 class="text-base font-bold text-espresso">Código Google Apps Script (Code.gs)</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-espresso-muted">✕</button>
+          </div>
+          <p class="text-xs text-espresso-muted">Pega este código en <strong>Extensiones → Apps Script</strong> y luego haz clic en <strong>Implementar → Administrar implementaciones → Editar (lápiz) → Nueva versión</strong>:</p>
+          <textarea id="gsCodeArea" readonly rows="10" class="w-full p-3 rounded-xl border border-borderWarm bg-[#FAF8F5] font-mono text-[11px] text-espresso">${escapeHtml(gsCode)}</textarea>
+          <div class="flex justify-end gap-2">
+            <button onclick="copyGsCode()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-espresso text-white">Copiar Código</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function copyGsCode() {
+      const area = document.getElementById('gsCodeArea');
+      if (!area) return;
+      area.select();
+      document.execCommand('copy');
+      showToast('Código copiado al portapapeles', 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-espresso text-white border-espresso'
+        : type === 'error'
+          ? 'bg-crimsonWarm text-white border-crimsonWarm'
+          : 'bg-white text-espresso border-borderWarm shadow-md';
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold shadow-lg transition-opacity duration-300 ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
       pullFromDrive(false);
-    };
+    });
   </script>
 </body>
 </html>
